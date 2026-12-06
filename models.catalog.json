@@ -1,0 +1,272 @@
+[
+  {
+    "key": "es_MX-ald-medium",
+    "language": {
+      "code": "es_MX",
+      "family": "es",
+      "region": "MX",
+      "name_native": "Español",
+      "name_english": "Spanish",
+      "country_english": "Mexico"
+    },
+    "num_speakers": 1,
+    "speaker_id_map": {},
+    "revision": "9642c3d66c983be64ac78d7c95eaa30aee17f638",
+    "files": [
+      {
+        "path": "models/es_MX-ald-medium.onnx",
+        "sha256": "6ca4b9bc22b3fa19792c212822186fa0f34cb73c1bdced6be83e4038aa946e10",
+        "size_bytes": 63221984
+      },
+      {
+        "path": "models/es_MX-ald-medium.onnx.json",
+        "sha256": "94bd0137c7736b2b13ec5c04943e4a0a121b2793ad4bf20c64d625365839edc9",
+        "size_bytes": 6173
+      }
+    ],
+    "license_reference": "docs/model-cards/es_MX-ald-medium.md"
+  },
+  {
+    "key": "es_ES-davefx-medium",
+    "language": {
+      "code": "es_ES",
+      "family": "es",
+      "region": "ES",
+      "name_native": "Español",
+      "name_english": "Spanish",
+      "country_english": "Spain"
+    },
+    "num_speakers": 1,
+    "speaker_id_map": {},
+    "revision": "9642c3d66c983be64ac78d7c95eaa30aee17f638",
+    "files": [
+      {
+        "path": "models/es_ES-davefx-medium.onnx",
+        "sha256": "d2c9224e122321aac3c33343957fff4d0f465226cb74c66b0f520ca3f8c0dd07",
+        "size_bytes": 63221984
+      },
+      {
+        "path": "models/es_ES-davefx-medium.onnx.json",
+        "sha256": "7d82d069eccca0f87963bd23c33166fe1ef6d24a6b231543931bfe692397f256",
+        "size_bytes": 6175
+      }
+    ],
+    "license_reference": "docs/model-cards/es_ES-davefx-medium.md"
+  },
+  {
+    "key": "es_ES-carlfm-x_low",
+    "language": {
+      "code": "es_ES",
+      "family": "es",
+      "region": "ES",
+      "name_native": "Español",
+      "name_english": "Spanish",
+      "country_english": "Spain"
+    },
+    "num_speakers": 1,
+    "speaker_id_map": {},
+    "revision": "9642c3d66c983be64ac78d7c95eaa30aee17f638",
+    "files": [
+      {
+        "path": "models/es_ES-carlfm-x_low.onnx",
+        "sha256": "d69677323a907cd4963f42b29c20a98b5d6bfa7f3e64df339915e4650c00d125",
+        "size_bytes": 28130791
+      },
+      {
+        "path": "models/es_ES-carlfm-x_low.onnx.json",
+        "sha256": "d9bdfa9ff01eb2bc9e62e7d2593939d1e4c4d8eb7cf75f972731539d12399966",
+        "size_bytes": 4159
+      }
+    ],
+    "license_reference": "docs/model-cards/es_ES-carlfm-x_low.md"
+  },
+  {
+    "key": "es_ES-mls_10246-low",
+    "language": {
+      "code": "es_ES",
+      "family": "es",
+      "region": "ES",
+      "name_native": "Español",
+      "name_english": "Spanish",
+      "country_english": "Spain"
+    },
+    "num_speakers": 1,
+    "speaker_id_map": {},
+    "revision": "9642c3d66c983be64ac78d7c95eaa30aee17f638",
+    "files": [
+      {
+        "path": "models/es_ES-mls_10246-low.onnx",
+        "sha256": "3f9d76d2778778942297aab052aa7b2e67248d3f43614c889ee82901a230e197",
+        "size_bytes": 63104526
+      },
+      {
+        "path": "models/es_ES-mls_10246-low.onnx.json",
+        "sha256": "a865944d7f6972af347263b0b8152466dabba3b78b8fe5a6985f7d3b19fd06a1",
+        "size_bytes": 4160
+      }
+    ],
+    "license_reference": "docs/model-cards/es_ES-mls_10246-low.md"
+  },
+  {
+    "key": "es_ES-mls_9972-low",
+    "language": {
+      "code": "es_ES",
+      "family": "es",
+      "region": "ES",
+      "name_native": "Español",
+      "name_english": "Spanish",
+      "country_english": "Spain"
+    },
+    "num_speakers": 1,
+    "speaker_id_map": {},
+    "revision": "9642c3d66c983be64ac78d7c95eaa30aee17f638",
+    "files": [
+      {
+        "path": "models/es_ES-mls_9972-low.onnx",
+        "sha256": "afdd61beb26d3aba18245c0352a8173e7f96196fbe4979e115590e8f775c95f0",
+        "size_bytes": 63104526
+      },
+      {
+        "path": "models/es_ES-mls_9972-low.onnx.json",
+        "sha256": "32234a0701c480bb6ba62d4f05d0c03a95369f2133aa655370db1c00b2193340",
+        "size_bytes": 4159
+      }
+    ],
+    "license_reference": "docs/model-cards/es_ES-mls_9972-low.md"
+  },
+  {
+    "key": "en_GB-alba-medium",
+    "language": {
+      "code": "en_GB",
+      "family": "en",
+      "region": "GB",
+      "name_native": "English",
+      "name_english": "English",
+      "country_english": "Great Britain"
+    },
+    "num_speakers": 1,
+    "speaker_id_map": {},
+    "revision": "9642c3d66c983be64ac78d7c95eaa30aee17f638",
+    "files": [
+      {
+        "path": "models/en_GB-alba-medium.onnx",
+        "sha256": "1f9da809b6da1ef4190bb5dd6cce4f4af803274539e9cf9e0693085150bac3d7",
+        "size_bytes": 63221984
+      },
+      {
+        "path": "models/en_GB-alba-medium.onnx.json",
+        "sha256": "ed4b1f015a8aae5eb26d4bdeed7b712c660f5698a0dd954aa6df9c8be60b900b",
+        "size_bytes": 6295
+      }
+    ],
+    "license_reference": "docs/model-cards/en_GB-alba-medium.md"
+  },
+  {
+    "key": "en_GB-jenny_dioco-medium",
+    "language": {
+      "code": "en_GB",
+      "family": "en",
+      "region": "GB",
+      "name_native": "English",
+      "name_english": "English",
+      "country_english": "Great Britain"
+    },
+    "num_speakers": 1,
+    "speaker_id_map": {},
+    "revision": "9642c3d66c983be64ac78d7c95eaa30aee17f638",
+    "files": [
+      {
+        "path": "models/en_GB-jenny_dioco-medium.onnx",
+        "sha256": "62ba183a504cfcd8816ec1b50ee856ed318ccc9dd22fd0bedd7d839c95dfa20e",
+        "size_bytes": 63221984
+      },
+      {
+        "path": "models/en_GB-jenny_dioco-medium.onnx.json",
+        "sha256": "2d28804145e37cf6b277d17417769a2c84f6e4157273678dfe495240cc6e00e9",
+        "size_bytes": 6375
+      }
+    ],
+    "license_reference": "docs/model-cards/en_GB-jenny_dioco-medium.md"
+  },
+  {
+    "key": "en_GB-cori-medium",
+    "language": {
+      "code": "en_GB",
+      "family": "en",
+      "region": "GB",
+      "name_native": "English",
+      "name_english": "English",
+      "country_english": "Great Britain"
+    },
+    "num_speakers": 1,
+    "speaker_id_map": {},
+    "revision": "9642c3d66c983be64ac78d7c95eaa30aee17f638",
+    "files": [
+      {
+        "path": "models/en_GB-cori-medium.onnx",
+        "sha256": "2e0a55e140de672aa19b182602b407607bd2e6c35fc6020c0b1516053c02e995",
+        "size_bytes": 63221984
+      },
+      {
+        "path": "models/en_GB-cori-medium.onnx.json",
+        "sha256": "7204f5ead17759278419129290e51ebb414f09f7ac6cd0e567532592956bbbac",
+        "size_bytes": 6354
+      }
+    ],
+    "license_reference": "docs/model-cards/en_GB-cori-medium.md"
+  },
+  {
+    "key": "en_US-ryan-medium",
+    "language": {
+      "code": "en_US",
+      "family": "en",
+      "region": "US",
+      "name_native": "English",
+      "name_english": "English",
+      "country_english": "United States"
+    },
+    "num_speakers": 1,
+    "speaker_id_map": {},
+    "revision": "9642c3d66c983be64ac78d7c95eaa30aee17f638",
+    "files": [
+      {
+        "path": "models/en_US-ryan-medium.onnx",
+        "sha256": "33b53106e049f68a51f014e4fa10bf5a04e0f7d6668692dc05228cc4554c1d71",
+        "size_bytes": 63221984
+      },
+      {
+        "path": "models/en_US-ryan-medium.onnx.json",
+        "sha256": "d29061675e660113d51f81650e922134d94cab750271f9ce2bcb05121f925a60",
+        "size_bytes": 6382
+      }
+    ],
+    "license_reference": "docs/model-cards/en_US-ryan-medium.md"
+  },
+  {
+    "key": "en_US-ljspeech-medium",
+    "language": {
+      "code": "en_US",
+      "family": "en",
+      "region": "US",
+      "name_native": "English",
+      "name_english": "English",
+      "country_english": "United States"
+    },
+    "num_speakers": 1,
+    "speaker_id_map": {},
+    "revision": "9642c3d66c983be64ac78d7c95eaa30aee17f638",
+    "files": [
+      {
+        "path": "models/en_US-ljspeech-medium.onnx",
+        "sha256": "6f52a751e2349abe7a76735eb09dc1875298c77ea2342ffd2fef79ff81b87f22",
+        "size_bytes": 63531379
+      },
+      {
+        "path": "models/en_US-ljspeech-medium.onnx.json",
+        "sha256": "141d612cc0a95ed7efc1ca936b845c2364967f2e9217c5dbfcf69fc4d6c65860",
+        "size_bytes": 4972
+      }
+    ],
+    "license_reference": "docs/model-cards/en_US-ljspeech-medium.md"
+  }
+]

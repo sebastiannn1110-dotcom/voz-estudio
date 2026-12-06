@@ -1,0 +1,210 @@
+--- a/src/main/alfred-main-adapter.ts
++++ b/src/main/alfred-main-adapter.ts
+@@ -0,0 +1,37 @@
++import {speakableText} from './speech-content';
++﻿/** Electron main-process provider. Keep getToken() in main; never expose the token via preload. */
++export interface StudioSpeechOptions {signal?:AbortSignal;requestId?:string;timeoutMs?:number;retry?:boolean}
++export class AlfredStudioProvider {
++ readonly id='alfred-voice-studio';
++ constructor(private baseUrl:string,private getToken:()=>string|Promise<string>,private voiceId:string,private language='es',private profile='conversation'){
++  const u=new URL(baseUrl);if(u.protocol!=='http:'||!['localhost','127.0.0.1'].includes(u.hostname))throw Error('La API debe ser local.');
++ }
++ private async call(path:string,method='GET',body?:unknown,signal?:AbortSignal){
++  const token=await this.getToken();const r=await fetch(new URL('/api/v1/'+path,this.baseUrl),{method,signal,redirect:'error',
++   headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
++  if(!r.ok){const error=await r.json().catch(()=>null);throw Error(error?.message||'Voice Studio HTTP '+r.status)}
++  return r;
++ }
++ async synthesize(text:string,options:StudioSpeechOptions={}){
++  text=speakableText(text);if(!text)throw Error('No hay texto seguro para leer.');
++  const requestId=options.requestId||crypto.randomUUID();
++  const signal=AbortSignal.any([options.signal||new AbortController().signal,AbortSignal.timeout(options.timeoutMs||150000)]);
++  const cancel=()=>{void this.call('jobs/cancel-request','POST',{request_id:requestId},AbortSignal.timeout(5000)).catch(()=>{})};
++  signal.addEventListener('abort',cancel,{once:true});
++  try{
++   signal.throwIfAborted();
++   let job=await (await this.call('jobs','POST',{text,voice_id:this.voiceId,request_id:requestId,settings:{language:this.language,profile:this.profile}},signal)).json();
++   while(job.status==='queued'||job.status==='running'){
++    await new Promise<void>((resolve,reject)=>{const stop=()=>{clearTimeout(timer);reject(new DOMException('Cancelado','AbortError'))};const timer=setTimeout(()=>{signal.removeEventListener('abort',stop);resolve()},250);signal.addEventListener('abort',stop,{once:true});if(signal.aborted)stop()});
++    job=await (await this.call('jobs/'+job.id,'GET',undefined,signal)).json();
++   }
++   signal.throwIfAborted();
++   if(job.status!=='completed')throw Error(job.error?.message||'La generación terminó: '+job.status);
++   const bytes=new Uint8Array(await (await this.call('jobs/'+job.id+'/audio','GET',undefined,signal)).arrayBuffer());
++   signal.throwIfAborted();
++   let binary='';for(let i=0;i<bytes.length;i+=16384)binary+=String.fromCharCode(...bytes.subarray(i,i+16384));
++   return {audioBase64:btoa(binary),mimeType:'audio/wav',text,jobId:job.id,provider:this.id};
++  }catch(error){cancel();throw error}finally{signal.removeEventListener('abort',cancel)}
++ }
++}
++
+--- a/src/main/index.ts
++++ b/src/main/index.ts
+@@ -3,6 +3,7 @@
+ import { pathToFileURL } from 'node:url';
+ import { config } from 'dotenv';
+ import { randomUUID } from 'node:crypto';
++import { studioSpeech, studioAvailable, studioConfig, saveStudioConfig, studioVoices } from './studio-provider';
+ import { synthesizeSpeech, diagnoseElevenLabs, speechVerification } from './elevenlabs';
+ import { transcribeAudio } from './transcription';
+ import { selectAndReadFile } from './fileReader';
+@@ -128,7 +129,7 @@
+     } void music.endMusicDucking().catch(() => { }); }
+ async function shutdown() { cancel(); stopWakeRecognition(); ownShutdown.abort(); mainWindow?.webContents.send('alfred:closing'); await Promise.race([music.disposeMusic(), new Promise(resolve => setTimeout(resolve, 15000))]); await progressPersistence; await memory.closeMemoryDatabase(); for (const w of BrowserWindow.getAllWindows())
+     w.destroy(); app.quit(); }
+-async function serviceStatus(): Promise<ServiceStatus> { return { hasOpenAI: !!process.env.OPENAI_API_KEY, hasElevenLabsApiKey: !!process.env.ELEVENLABS_API_KEY, hasElevenLabsVoiceId: !!process.env.ELEVENLABS_VOICE_ID, hasElevenLabs: !!process.env.ELEVENLABS_API_KEY && !!process.env.ELEVENLABS_VOICE_ID, voiceVerification: speechVerification().state, hasMemory: await memory.memoryReady() }; }
++async function serviceStatus(): Promise<ServiceStatus> { return { hasVoiceProvider: await studioAvailable(), hasOpenAI: !!process.env.OPENAI_API_KEY, hasElevenLabsApiKey: !!process.env.ELEVENLABS_API_KEY, hasElevenLabsVoiceId: !!process.env.ELEVENLABS_VOICE_ID, hasElevenLabs: !!process.env.ELEVENLABS_API_KEY && !!process.env.ELEVENLABS_VOICE_ID, voiceVerification: speechVerification().state, hasMemory: await memory.memoryReady() }; }
+ async function snapshot(): Promise<AppSnapshot> { const services = await serviceStatus(); const video = services.hasMemory ? await getAlfredVideoSelection() : { asset: null, issue: 'La preferencia de vídeo no se pudo leer porque la memoria local no está disponible.' }; return { sessionId: services.hasMemory ? await memory.getCurrentSessionId() : 0, sessions: services.hasMemory ? await memory.listConversationSessions() : [], conversations: services.hasMemory ? await memory.getRecentConversations(100) : [], memories: services.hasMemory ? await memory.listMemories(100) : [], notes: services.hasMemory ? await memory.listNotes(100) : [], tasks: services.hasMemory ? await memory.listTasks(100) : [], logs: getRecentLogs(90), services, selectedVideo: video.asset, videoIssue: video.issue }; }
+ async function cancellable<T>(requestId: string, fn: (signal: AbortSignal) => Promise<T>) { boundedText(requestId, 100); if (io.has(requestId))
+     throw new Error('Solicitud duplicada.'); const controller = new AbortController(); io.set(requestId, controller); try {
+@@ -149,9 +150,12 @@
+         throw new Error('Configuración inválida.'); return saveSettings(input); });
+     handle('database-health', memory.getDatabaseHealth);
+     handle('database-recover', async () => { cancel(); await memory.restoreDatabaseBackup(); return snapshot(); });
+-    handle('speak', (value, requestId = randomUUID(), retry = false) => { if (typeof retry !== 'boolean') throw new Error('Reintento de voz inválido.'); const content = boundedText(value, 20000); return cancellable(requestId, signal => synthesizeSpeech(content, { signal, requestId, retry })); });
++    handle('studio-config', () => studioConfig());
++    handle('studio-config-save', input => saveStudioConfig(input));
++    handle('studio-voices', () => studioVoices());
++    handle('speak', (value, requestId = randomUUID(), retry = false) => { if (typeof retry !== 'boolean') throw new Error('Reintento de voz inválido.'); const content = boundedText(value, 20000); return cancellable(requestId, signal => studioSpeech(content, { signal, requestId, retry })); });
+     handle('repeat-last', async (requestId = randomUUID()) => { const sid = await memory.getCurrentSessionId(); const messages = await memory.getSessionConversations(sid, 1000); const value = lastText.get(sid) || messages.filter(m => m.role === 'assistant' && m.status !== 'cancelled').at(-1)?.content; if (!value)
+-        throw new Error('No hay una respuesta que repetir.'); return cancellable(requestId, signal => synthesizeSpeech(value, { signal, requestId, retry: true })); });
++        throw new Error('No hay una respuesta que repetir.'); return cancellable(requestId, signal => studioSpeech(value, { signal, requestId, retry: true })); });
+     handle('transcribe-audio', (audio, mime, requestId = randomUUID()) => cancellable(requestId, signal => transcribeAudio(boundedText(audio, 24000000), boundedText(mime, 100), { signal, requestId })));
+     handle('cancel-task', (requestId?: string, clearPending = false) => { if (typeof clearPending !== 'boolean') throw new Error('Cancelación inválida.'); if (requestId !== undefined)
+         boundedText(requestId, 100); cancel(requestId); if (clearPending) clarifications.clear(); return true; });
+--- a/src/main/preload.ts
++++ b/src/main/preload.ts
+@@ -10,6 +10,9 @@
+ const invoke = <T = unknown>(name: string, ...args: unknown[]): Promise<T> => ipcRenderer.invoke('alfred:' + name, ...args);
+ const subscribe = <T>(name: string, callback: (value: T) => void) => { const listener = (_e: Electron.IpcRendererEvent, value: T) => callback(value); ipcRenderer.on('alfred:' + name, listener); return () => ipcRenderer.removeListener('alfred:' + name, listener); };
+ const alfredApi = {
++    studioConfig: () => invoke<import('./studio-provider').StudioConfig>('studio-config'),
++    saveStudioConfig: (c:import('./studio-provider').StudioConfig) => invoke<import('./studio-provider').StudioConfig>('studio-config-save',c),
++    studioVoices: () => invoke<Array<{id:string;name:string;engine_id:string;languages:string[]}>>('studio-voices'),
+     getSnapshot: () => invoke<AppSnapshot>('get-snapshot'),
+     sendMessage: (input: SendMessageInput) => invoke<ChatResponse>('send-message', input),
+     speak: (text: string, requestId?: string, retry = false) => invoke<SpeechResult>('speak', text, requestId, retry),
+--- a/src/main/speech-content.ts
++++ b/src/main/speech-content.ts
+@@ -0,0 +1,14 @@
++export function speakableText(text:string):string {
++ return text.replace(/-----BEGIN [^-]*PRIVATE KEY-----[\s\S]*?(?:-----END [^-]*PRIVATE KEY-----|$)/gi,' ')
++ .replace(/```[\s\S]*?(?:```|$)|~~~[\s\S]*?(?:~~~|$)/g,' ')
++ .replace(/<(tool|function|script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,' ')
++ .replace(/^\s*(tool_call|tool_result|function_call|function_result)\s*[:=].*$/gim,' ')
++ .replace(/`[^`\n]*`/g,' ').replace(/!\[[^\]]*\]\([^)]*\)/g,' ')
++ .replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/https?:\/\/[^\s<>]+/gi,' ')
++ .replace(/\bBearer\s+[A-Za-z0-9._~+\/-]+=*/gi,'[dato sensible omitido]')
++ .replace(/\b(sk-[A-Za-z0-9_-]{12,}|AKIA[A-Z0-9]{16}|gh[pousr]_[A-Za-z0-9]{20,})\b/g,'[dato sensible omitido]')
++ .replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g,'[dato sensible omitido]')
++ .replace(/\b(api[_ -]?key|access[_ -]?token|secret|password|contraseña)\s*[:=]\s*("[^"]*"|'[^']*'|[^\s,;]+)/gi,'[dato sensible omitido]')
++ .replace(/<[^>]*>/g,' ').replace(/^\s{0,3}(#{1,6}\s*|>\s*|[-*+]\s+|\d+[.)]\s+)/gm,'')
++ .replace(/[*_]{1,3}/g,'').replace(/\s+/g,' ').trim();
++}
+--- a/src/main/studio-provider.ts
++++ b/src/main/studio-provider.ts
+@@ -0,0 +1,28 @@
++import { app } from 'electron';
++import { readFileSync, writeFileSync, mkdirSync, existsSync, renameSync } from 'node:fs';
++import { join } from 'node:path';
++import { AlfredStudioProvider, type StudioSpeechOptions } from './alfred-main-adapter';
++export type StudioConfig = {enabled:boolean; engine:'piper'|'qwen'; voiceId:string; profile:'fast'|'quality'; fastVoiceId:string; qualityVoiceId:string; fallbackVoiceId:string};
++const defaults:StudioConfig={enabled:false,engine:'piper',voiceId:'piper-es-mx-ald',profile:'fast',fastVoiceId:'piper-es-mx-ald',qualityVoiceId:'',fallbackVoiceId:''};
++const configPath=()=>join(app.getPath('userData'),'voice-studio.json');
++export function studioConfig():StudioConfig {return existsSync(configPath())?{...defaults,...JSON.parse(readFileSync(configPath(),'utf8'))}:defaults;}
++const token=()=>readFileSync(join(process.env.LOCALAPPDATA||app.getPath('userData'),'AlfredVoiceStudio','data','access-token.txt'),'utf8').trim();
++async function api(path:string){const r=await fetch('http://127.0.0.1:8765/api/v1/'+path,{headers:{Authorization:'Bearer '+token()},signal:AbortSignal.timeout(5000),redirect:'error'});if(!r.ok)throw Error('Voice Studio HTTP '+r.status);return r.json();}
++export async function studioVoices(){return (await api('voices')).filter((v:any)=>v.status==='available'&&!v.archived&&!v.revoked).map((v:any)=>({id:v.id,name:v.name,engine_id:v.engine_id,languages:v.languages}));}
++export async function saveStudioConfig(input:unknown){
++ if(!input||typeof input!=='object'||Array.isArray(input))throw Error('Configuración de voz inválida.');
++ const c=input as StudioConfig;if(Object.keys(c).some(k=>!(k in defaults))||typeof c.enabled!=='boolean'||!['piper','qwen'].includes(c.engine)||!['fast','quality'].includes(c.profile))throw Error('Opciones de voz inválidas.');
++ for(const k of ['voiceId','fastVoiceId','qualityVoiceId','fallbackVoiceId'] as const)if(typeof c[k]!=='string'||c[k].length>100)throw Error('Identificador de voz inválido.');
++ const voices=await studioVoices();for(const id of [c.voiceId,c.fastVoiceId,c.qualityVoiceId,c.fallbackVoiceId].filter(Boolean))if(!voices.some((v:any)=>v.id===id))throw Error('Una voz está ausente, archivada o revocada.');
++ const selected=c.profile==='quality'?c.qualityVoiceId:c.fastVoiceId;if(c.enabled&&(!selected||!voices.some((v:any)=>v.id===selected&&v.engine_id===c.engine)))throw Error('Seleccione una voz compatible para el perfil activo.');
++ mkdirSync(app.getPath('userData'),{recursive:true});writeFileSync(configPath()+'.tmp',JSON.stringify(c));renameSync(configPath()+'.tmp',configPath());return c;
++}
++export async function studioAvailable(){try{const c=studioConfig();if(!c.enabled)return false;const id=c.profile==='quality'?c.qualityVoiceId:c.fastVoiceId;return (await studioVoices()).some((v:any)=>v.id===id&&v.engine_id===c.engine);}catch{return false;}}
++export async function studioSpeech(text:string,options:StudioSpeechOptions){
++ const c=studioConfig();if(!c.enabled)throw Error('Lectura de Voice Studio desactivada.');
++ if(/```|-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:api[_-]?key|authorization|password)\s*[:=]/i.test(text))throw Error('Revise el contenido: la lectura contiene código o posibles credenciales.');
++ if(!text.trim()||text.length>5000)throw Error('La lectura admite de 1 a 5000 caracteres.');
++ const voices=await studioVoices();const selected=c.profile==='quality'?c.qualityVoiceId:c.fastVoiceId;
++ async function synthesize(id:string){const v=voices.find((v:any)=>v.id===id);if(!v)throw Error('Voz no disponible.');return new AlfredStudioProvider('http://127.0.0.1:8765',token,id,v.languages[0],c.profile==='fast'?'conversation':'studio').synthesize(text,options);}
++ try{return await synthesize(selected||c.voiceId);}catch(error){if(options.signal?.aborted||!c.fallbackVoiceId||c.fallbackVoiceId===selected)throw error;return synthesize(c.fallbackVoiceId);}
++}
+--- a/src/main/types.ts
++++ b/src/main/types.ts
+@@ -77,6 +77,7 @@
+ }
+ 
+ export interface ServiceStatus {
++  hasVoiceProvider?: boolean;
+   hasOpenAI: boolean;
+   hasElevenLabs: boolean;
+   hasElevenLabsApiKey: boolean;
+--- a/src/renderer/src/App.tsx
++++ b/src/renderer/src/App.tsx
+@@ -50,10 +50,10 @@
+     } }
+     function stopSpeechOnly(clearPending = false) { epoch.current++; activeRequest.current = null; speechPlayback.stop(); setBusy(false); setStatus('cancelled'); void window.alfred.cancelTask(undefined, clearPending).catch(() => { }); void setDucking(false); }
+     function stop() { stopSpeechOnly(true); setCancelToken(x => x + 1); }
+-    async function speak(text: string, requestId: string, version: number) { if(version!==epoch.current)return; if (!services.hasElevenLabs || suspendedRef.current) {
++    async function speak(text: string, requestId: string, version: number) { if(version!==epoch.current)return; if (!services.hasVoiceProvider || suspendedRef.current) {
+         await setDucking(false);
+         return;
+-    } if (services.voiceVerification === 'rejected') { setStatus('idle'); await setDucking(false); return; } setStatus('generating_voice'); await setDucking(true); if(version!==epoch.current||suspendedRef.current)return; const speech = await window.alfred.speak(text, requestId); if (version !== epoch.current || suspendedRef.current)
++    } if (false) { setStatus('idle'); await setDucking(false); return; } setStatus('generating_voice'); await setDucking(true); if(version!==epoch.current||suspendedRef.current)return; const speech = await window.alfred.speak(text, requestId); if (version !== epoch.current || suspendedRef.current)
+         return; await speechPlayback.play(speech); }
+     useEffect(() => {
+         mounted.current = true;
+@@ -81,7 +81,7 @@
+                 setNotice(health.error || 'La base de datos no está disponible.');
+             if (!booted.current) {
+                 booted.current = true;
+-                if (s.services.hasElevenLabs) {
++                if (s.services.hasVoiceProvider) {
+                     const requestId = crypto.randomUUID(), version = epoch.current;
+                     setStatus('generating_voice');
+                     try {
+@@ -176,7 +176,7 @@
+             if (version === epoch.current) {
+                 activeRequest.current = null;
+                 setBusy(false);
+-                if (!services.hasElevenLabs)
++                if (!services.hasVoiceProvider)
+                     setStatus('idle');
+                 const checked = await window.alfred.checkServices();
+                 if (version === epoch.current) setServices(checked);
+--- a/src/renderer/src/components/SettingsPanel.tsx
++++ b/src/renderer/src/components/SettingsPanel.tsx
+@@ -1,3 +1,4 @@
++import {StudioSettings} from './StudioSettings';
+ import { useEffect, useState } from 'react';
+ import type { ManagedProfile } from '../../../main/music/profiles';
+ import type { FileLocation } from '../../../main/authorizedFiles';
+@@ -27,7 +28,7 @@
+     } }
+     useEffect(() => { void attempt(async () => { const s = await window.alfred.getSettings(); setSettings(s); setVoiceId(s.elevenlabsVoiceId); setModel(s.openaiModel); setStt(s.transcriptionModel); setTts(s.elevenlabsModel); setProfiles(await window.alfred.profiles()); setFolders(await window.alfred.locations()); const spotify = await window.alfred.spotifyConfiguration(); setClientId(spotify.clientId); setRedirectUri(spotify.redirectUri); setAllowed(await window.alfred.allowedApps()); }); }, []);
+     return <section className="settings-panel">
+-  <h2>Configuración</h2>
++  <h2>Configuración</h2><StudioSettings onSaved={onSaved}/>
+   <details><summary>Servicios y privacidad</summary>
+    <p>OpenAI recibe mensajes, contexto seleccionado y audio para transcripción. ElevenLabs recibe el texto que ALFRED leerá. Los archivos y las capturas adicionales requieren autorización. Las claves se cifran con Windows y no se muestran de nuevo.</p>
+    <form onSubmit={e => { e.preventDefault(); void attempt(async () => { const s = await window.alfred.saveSettings({ OPENAI_API_KEY: openaiKey, ELEVENLABS_API_KEY: elevenKey, ELEVENLABS_VOICE_ID: voiceId, OPENAI_MODEL: model, OPENAI_TRANSCRIBE_MODEL: stt, ELEVENLABS_MODEL_ID: tts }); setSettings(s); setOpenaiKey(''); setElevenKey(''); await onSaved(); onNotice('Configuración guardada.'); }); }}>
+--- a/src/renderer/src/components/StudioSettings.tsx
++++ b/src/renderer/src/components/StudioSettings.tsx
+@@ -0,0 +1,14 @@
++import {useEffect,useState} from 'react';
++import type {StudioConfig} from '../../../main/studio-provider';
++export function StudioSettings({onSaved}:{onSaved:()=>Promise<void>}){
++ const [c,C]=useState<StudioConfig|null>(null),[voices,V]=useState<Array<{id:string;name:string;engine_id:string}>>([]),[error,E]=useState('');
++ useEffect(()=>{window.alfred.studioConfig().then(C).catch(e=>E(e.message));window.alfred.studioVoices().then(V).catch(e=>E(e.message))},[]);
++ if(!c)return <p>{error||'Consultando Voice Studio…'}</p>;
++ const selector=(key:'voiceId'|'fastVoiceId'|'qualityVoiceId'|'fallbackVoiceId',label:string)=><label>{label}<select value={c[key]} onChange={e=>C({...c,[key]:e.target.value})}><option value="">Sin seleccionar</option>{voices.map(v=><option key={v.id} value={v.id}>{v.name} · {v.engine_id}</option>)}</select></label>;
++ return <details><summary>Voz local · ALFRED Voice Studio</summary><form onSubmit={e=>{e.preventDefault();window.alfred.saveStudioConfig(c).then(async value=>{C(value);await onSaved();E('Configuración guardada.')}).catch(e=>E(e.message))}}>
++ <label><input type="checkbox" checked={c.enabled} onChange={e=>C({...c,enabled:e.target.checked})}/>Activar lectura</label>
++ <label>Motor<select value={c.engine} onChange={e=>C({...c,engine:e.target.value as 'piper'|'qwen'})}><option value="piper">Piper</option><option value="qwen">Qwen · requiere voz verificada y memoria</option></select></label>
++ {selector('voiceId','Voz predeterminada')}{selector('fastVoiceId','Voz de perfil rápido')}{selector('qualityVoiceId','Voz de perfil de calidad')}{selector('fallbackVoiceId','Respaldo local explícito')}
++ <label>Perfil activo<select value={c.profile} onChange={e=>C({...c,profile:e.target.value as 'fast'|'quality'})}><option value="fast">Rápido</option><option value="quality">Calidad · evaluación pendiente</option></select></label>
++ <p>Solo API local. El perfil selecciona una voz y no garantiza calidad superior. El respaldo se usa únicamente si se configura.</p><button>Guardar voz local</button><p role="status">{error}</p></form></details>;
++}

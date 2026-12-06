@@ -1,0 +1,95 @@
+{
+  "base": "Original ALFRED source; V5 overlay includes inherited V2 and V4 changes. Never apply to original without a separate explicit action.",
+  "files": [
+    {
+      "path": "src/main/alfred-main-adapter.ts",
+      "original_sha256": null,
+      "sha256": "5a4ddf4c58df4fea739f1f6e00b65ccc5c9e58d29b31071386762a6a12851613",
+      "size_bytes": 3588
+    },
+    {
+      "path": "src/main/index.ts",
+      "original_sha256": "e8f5840a50431eaca74532ca5f7a27202af05de573b47e89e3a3b7f01b54e0f5",
+      "sha256": "240d91dceb7e05fb4e6c399f0f5843af2c8e52dab6748e400b35d84fc3f43093",
+      "size_bytes": 27259
+    },
+    {
+      "path": "src/main/local-chat.ts",
+      "original_sha256": null,
+      "sha256": "e2d90f3c5ab18c882976995aa054364ab87fbb3412fc472d4dc4de6c0ca7394c",
+      "size_bytes": 1813
+    },
+    {
+      "path": "src/main/preload.ts",
+      "original_sha256": "b0ca98a23e1dafecc7e349ddff6356d3f73b43d16f0c8752219a824da0e15ecf",
+      "sha256": "c88e81a30d162e75a1c320988b5f3356bec99c54249a8db3e1d2222a3d4e79fa",
+      "size_bytes": 7814
+    },
+    {
+      "path": "src/main/speech-content.ts",
+      "original_sha256": null,
+      "sha256": "e79ca5e3db9727d1fc54fc71db35aab384989fe37d559b60df377e58f8eeafba",
+      "size_bytes": 1102
+    },
+    {
+      "path": "src/main/studio-provider.ts",
+      "original_sha256": null,
+      "sha256": "e256ea1a2697ebe7d01926d2abca0ecfb2e23d917dad49f39ab4656bfbc91f5a",
+      "size_bytes": 3804
+    },
+    {
+      "path": "src/main/types.ts",
+      "original_sha256": "d427b157c69eae4f4cc4b9df7cc61f46d55a9cfec52d92c18ab711fd662cff1e",
+      "sha256": "0b9ec72965c7474027d4396988f24eebae6108bce2dfa3bbbab0cea87a5f6134",
+      "size_bytes": 3848
+    },
+    {
+      "path": "src/renderer/src/App.tsx",
+      "original_sha256": "1f7d3745529353f00021a75ecfde8a523b4e3a9eb77283f65515ce122c3dd0bc",
+      "sha256": "3631f5923c4ea9b6e3d6cd32c7706a1b056697c5dc8500c7f04e336eaf25d9a0",
+      "size_bytes": 23499
+    },
+    {
+      "path": "src/renderer/src/audio/speechPlayback.ts",
+      "original_sha256": "648f5f08f84f4c72a1afab3ad6d04b34f3b5fb32cc12ebb61ee1aa6f5d0c1157",
+      "sha256": "1bf2c6b84f404a611b9bc53bd5a63cf9eaffc51a651d71ef10157dadb8abf35f",
+      "size_bytes": 5099
+    },
+    {
+      "path": "src/renderer/src/audio/studioTrace.ts",
+      "original_sha256": null,
+      "sha256": "e6fb36dcb140ad7c50294b952535a70d73d6555cdf6e5cd8ac7b4e51daecc9a0",
+      "size_bytes": 663
+    },
+    {
+      "path": "src/renderer/src/components/SettingsPanel.tsx",
+      "original_sha256": "73ff390248b3498a3b256c899702bcaac6f0ce3bf2c400f6e729490f570f53b6",
+      "sha256": "5f233d4babf1994af6142dc82ca5d16f64a1053dc5510da43273451542332682",
+      "size_bytes": 8633
+    },
+    {
+      "path": "src/renderer/src/components/StatusPanel.tsx",
+      "original_sha256": "f163377e9c22f64d3be2de4a3f3820db916056d0836f4233b535baa996459bfd",
+      "sha256": "ea37270aeebfc736865fc54656016e58b2b14cf0612cb167da197836319bd326",
+      "size_bytes": 2080
+    },
+    {
+      "path": "src/renderer/src/components/StudioSettings.tsx",
+      "original_sha256": null,
+      "sha256": "6db21faf2013dac674a7729f1bced239c7813746dac4e942d701c0b144b6d4aa",
+      "size_bytes": 2493
+    },
+    {
+      "path": "src/renderer/src/components/VoiceControls.tsx",
+      "original_sha256": "2d801b45b2bae6dbaedb9454c3ec6d7d68765bc847ad3541ef6692adf9ccef65",
+      "sha256": "971aa9ee57bb19bfb3596a7b5647b2869ec835f4cd45a5f8ea55b702e8fee86e",
+      "size_bytes": 19320
+    },
+    {
+      "path": "src/renderer/src/styles/globals.css",
+      "original_sha256": "aed73cffc9a505d7404dc258177af95770ab43dcb293e36b99bd6b79b553afb8",
+      "sha256": "54e2e858886ddfaf377fbb2f868ecbb10b611989f2ea33e1e0d155645d8c807d",
+      "size_bytes": 20690
+    }
+  ]
+}

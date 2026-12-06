@@ -1,0 +1,27 @@
+{
+  "repository": "rhasspy/piper-voices",
+  "revision": "9642c3d66c983be64ac78d7c95eaa30aee17f638",
+  "model": "es_MX-ald-medium",
+  "files": [
+    {
+      "name": "es_MX-ald-medium.onnx",
+      "sha256": "6ca4b9bc22b3fa19792c212822186fa0f34cb73c1bdced6be83e4038aa946e10",
+      "size_bytes": 63221984,
+      "source": "https://huggingface.co/rhasspy/piper-voices/resolve/9642c3d66c983be64ac78d7c95eaa30aee17f638/es/es_MX/ald/medium/es_MX-ald-medium.onnx"
+    },
+    {
+      "name": "es_MX-ald-medium.onnx.json",
+      "sha256": "94bd0137c7736b2b13ec5c04943e4a0a121b2793ad4bf20c64d625365839edc9",
+      "size_bytes": 6173,
+      "source": "https://huggingface.co/rhasspy/piper-voices/resolve/9642c3d66c983be64ac78d7c95eaa30aee17f638/es/es_MX/ald/medium/es_MX-ald-medium.onnx.json"
+    },
+    {
+      "name": "MODEL_CARD",
+      "sha256": "89135c9d70f0b127f1c58e8a227c76b944ca7f3e49cb71f7efcf09b6fdb09d71",
+      "size_bytes": 467,
+      "source": "https://huggingface.co/rhasspy/piper-voices/resolve/9642c3d66c983be64ac78d7c95eaa30aee17f638/es/es_MX/ald/medium/MODEL_CARD"
+    }
+  ],
+  "captured_at": "2026-12-04T02:35:23.051591+00:00",
+  "privacy_classification": "public"
+}

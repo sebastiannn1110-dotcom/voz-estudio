@@ -1,0 +1,247 @@
+[
+  {
+    "name": "annotated-doc",
+    "version": "0.0.7",
+    "license_expression": "MIT",
+    "license_header": null,
+    "method": "Installed Python distribution metadata; inspect complete bundled license for redistribution."
+  },
+  {
+    "name": "annotated-types",
+    "version": "0.8.0",
+    "license_expression": "MIT",
+    "license_header": null,
+    "method": "Installed Python distribution metadata; inspect complete bundled license for redistribution."
+  },
+  {
+    "name": "anyio",
+    "version": "4.16.0",
+    "license_expression": "MIT",
+    "license_header": null,
+    "method": "Installed Python distribution metadata; inspect complete bundled license for redistribution."
+  },
+  {
+    "name": "certifi",
+    "version": "2026.11.20",
+    "license_expression": null,
+    "license_header": "MPL-2.0",
+    "method": "Installed Python distribution metadata; inspect complete bundled license for redistribution."
+  },
+  {
+    "name": "cffi",
+    "version": "2.1.1",
+    "license_expression": "MIT-0",
+    "license_header": null,
+    "method": "Installed Python distribution metadata; inspect complete bundled license for redistribution."
+  },
+  {
+    "name": "click",
+    "version": "8.5.1",
+    "license_expression": "BSD-3-Clause",
+    "license_header": null,
+    "method": "Installed Python distribution metadata; inspect complete bundled license for redistribution."
+  },
+  {
+    "name": "colorama",
+    "version": "0.4.6",
+    "license_expression": null,
+    "license_header": null,
+    "method": "Installed Python distribution metadata; inspect complete bundled license for redistribution."
+  },
+  {
+    "name": "fastapi",
+    "version": "0.165.1",
+    "license_expression": "MIT",
+    "license_header": null,
+    "method": "Installed Python distribution metadata; inspect complete bundled license for redistribution."
+  },
+  {
+    "name": "flatbuffers",
+    "version": "25.12.19",
+    "license_expression": null,
+    "license_header": "Apache 2.0",
+    "method": "Installed Python distribution metadata; inspect complete bundled license for redistribution."
+  },
+  {
+    "name": "h11",
+    "version": "0.16.0",
+    "license_expression": null,
+    "license_header": "MIT",
+    "method": "Installed Python distribution metadata; inspect complete bundled license for redistribution."
+  },
+  {
+    "name": "httpcore",
+    "version": "1.0.9",
+    "license_expression": "BSD-3-Clause",
+    "license_header": null,
+    "method": "Installed Python distribution metadata; inspect complete bundled license for redistribution."
+  },
+  {
+    "name": "httpx",
+    "version": "0.29.0",
+    "license_expression": "BSD-3-Clause",
+    "license_header": null,
+    "method": "Installed Python distribution metadata; inspect complete bundled license for redistribution."
+  },
+  {
+    "name": "idna",
+    "version": "3.21",
+    "license_expression": "BSD-3-Clause",
+    "license_header": null,
+    "method": "Installed Python distribution metadata; inspect complete bundled license for redistribution."
+  },
+  {
+    "name": "iniconfig",
+    "version": "2.3.1",
+    "license_expression": "MIT",
+    "license_header": null,
+    "method": "Installed Python distribution metadata; inspect complete bundled license for redistribution."
+  },
+  {
+    "name": "numpy",
+    "version": "2.5.5",
+    "license_expression": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+    "license_header": null,
+    "method": "Installed Python distribution metadata; inspect complete bundled license for redistribution."
+  },
+  {
+    "name": "onnxruntime",
+    "version": "1.32.0",
+    "license_expression": null,
+    "license_header": "MIT License",
+    "method": "Installed Python distribution metadata; inspect complete bundled license for redistribution."
+  },
+  {
+    "name": "opentelemetry-api",
+    "version": "1.45.3",
+    "license_expression": "Apache-2.0",
+    "license_header": null,
+    "method": "Installed Python distribution metadata; inspect complete bundled license for redistribution."
+  },
+  {
+    "name": "packaging",
+    "version": "26.4",
+    "license_expression": "Apache-2.0 OR BSD-2-Clause",
+    "license_header": null,
+    "method": "Installed Python distribution metadata; inspect complete bundled license for redistribution."
+  },
+  {
+    "name": "pathvalidate",
+    "version": "3.3.1",
+    "license_expression": null,
+    "license_header": "MIT License",
+    "method": "Installed Python distribution metadata; inspect complete bundled license for redistribution."
+  },
+  {
+    "name": "pip",
+    "version": "25.0.1",
+    "license_expression": null,
+    "license_header": "MIT",
+    "method": "Installed Python distribution metadata; inspect complete bundled license for redistribution."
+  },
+  {
+    "name": "piper-tts",
+    "version": "1.9.0",
+    "license_expression": null,
+    "license_header": "GPL-3.0-or-later",
+    "method": "Installed Python distribution metadata; inspect complete bundled license for redistribution."
+  },
+  {
+    "name": "pluggy",
+    "version": "1.7.0",
+    "license_expression": null,
+    "license_header": "MIT",
+    "method": "Installed Python distribution metadata; inspect complete bundled license for redistribution."
+  },
+  {
+    "name": "protobuf",
+    "version": "7.36.2",
+    "license_expression": null,
+    "license_header": "3-Clause BSD License",
+    "method": "Installed Python distribution metadata; inspect complete bundled license for redistribution."
+  },
+  {
+    "name": "psutil",
+    "version": "7.2.2",
+    "license_expression": null,
+    "license_header": "BSD-3-Clause",
+    "method": "Installed Python distribution metadata; inspect complete bundled license for redistribution."
+  },
+  {
+    "name": "pycparser",
+    "version": "3.12",
+    "license_expression": "BSD-3-Clause",
+    "license_header": null,
+    "method": "Installed Python distribution metadata; inspect complete bundled license for redistribution."
+  },
+  {
+    "name": "pydantic",
+    "version": "2.14.4",
+    "license_expression": "MIT",
+    "license_header": null,
+    "method": "Installed Python distribution metadata; inspect complete bundled license for redistribution."
+  },
+  {
+    "name": "pydantic_core",
+    "version": "2.50.5",
+    "license_expression": "MIT",
+    "license_header": null,
+    "method": "Installed Python distribution metadata; inspect complete bundled license for redistribution."
+  },
+  {
+    "name": "Pygments",
+    "version": "2.21.0",
+    "license_expression": "BSD-2-Clause",
+    "license_header": null,
+    "method": "Installed Python distribution metadata; inspect complete bundled license for redistribution."
+  },
+  {
+    "name": "pytest",
+    "version": "9.2.0",
+    "license_expression": "MIT",
+    "license_header": null,
+    "method": "Installed Python distribution metadata; inspect complete bundled license for redistribution."
+  },
+  {
+    "name": "python-multipart",
+    "version": "0.0.34",
+    "license_expression": "Apache-2.0",
+    "license_header": null,
+    "method": "Installed Python distribution metadata; inspect complete bundled license for redistribution."
+  },
+  {
+    "name": "soundfile",
+    "version": "0.14.0",
+    "license_expression": null,
+    "license_header": "BSD 3-Clause License",
+    "method": "Installed Python distribution metadata; inspect complete bundled license for redistribution."
+  },
+  {
+    "name": "starlette",
+    "version": "1.10.0",
+    "license_expression": "BSD-3-Clause",
+    "license_header": null,
+    "method": "Installed Python distribution metadata; inspect complete bundled license for redistribution."
+  },
+  {
+    "name": "typing-inspection",
+    "version": "0.4.5",
+    "license_expression": "MIT",
+    "license_header": null,
+    "method": "Installed Python distribution metadata; inspect complete bundled license for redistribution."
+  },
+  {
+    "name": "typing_extensions",
+    "version": "4.16.0",
+    "license_expression": "PSF-2.0",
+    "license_header": null,
+    "method": "Installed Python distribution metadata; inspect complete bundled license for redistribution."
+  },
+  {
+    "name": "uvicorn",
+    "version": "0.55.0",
+    "license_expression": "BSD-3-Clause",
+    "license_header": null,
+    "method": "Installed Python distribution metadata; inspect complete bundled license for redistribution."
+  }
+]
