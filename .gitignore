@@ -44,3 +44,6 @@ audit/
 .local/
 *.log
 .test-data/
+*.sqlite3
+*.sqlite3-*
+*.whl

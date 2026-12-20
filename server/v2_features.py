@@ -2,18 +2,24 @@ import asyncio,hashlib,json,math,statistics,threading,uuid
 from pathlib import Path
 from fastapi import Request
 from fastapi.responses import FileResponse
-from server.audio_processing import process_sample,pronounce
+from server.audio_processing import process_sample,pronounce,sha
 from server.store import now
 from server.engines.registry import EngineError
 from server.iteration import ITERATION, DEVELOPMENT_LIMIT
+from server.studio_budget import voice_limit,authorize
+from server.speech_plan import dictionary_entries
 
 def install_v2_routes(app,c):
  store=c['store'];DATA=c['DATA'];registry=c['registry'];need=c['need'];body=c['object_body'];Error=c['ApiError']
 
+ @app.post('/api/v1/studio/budget/authorize')
+ async def authorize_voice_budget(request:Request):
+  return authorize(store,ITERATION,DEVELOPMENT_LIMIT,await body(request),Error)
+
  @app.get('/api/v1/budget')
  def budget():
   attempts=[a for a in store.all('attempt') if a.get('iteration')==ITERATION]
-  return {'iteration':ITERATION,'development_limit':DEVELOPMENT_LIMIT,'development_reserved':len(attempts),'development_remaining':max(0,DEVELOPMENT_LIMIT-len(attempts)),'acceptance_enabled':False,'paid_provider_usd_limit':0,'attempts':attempts}
+  return {'iteration':ITERATION,'development_limit':voice_limit(store,ITERATION,DEVELOPMENT_LIMIT),'development_reserved':len(attempts),'development_remaining':max(0,voice_limit(store,ITERATION,DEVELOPMENT_LIMIT)-len(attempts)),'acceptance_enabled':False,'paid_provider_usd_limit':0,'attempts':attempts,'accounting':{'historical_semantics_preserved':True,'supplemental_segments_reserved':sum(bool(a.get('parent_job_id')) for a in attempts),'supplemental_internal_sentences':sum(bool(a.get('sub_execution')) for a in attempts),'new_segment_executions_started':sum(bool(a.get('execution_started')) for a in attempts),'method':'Se conserva un intento por trabajo; se añaden segmentos y frases internas adicionales de Piper. Cada llamada se registra antes del motor; fallos y cancelaciones conservan reservas.'}}
 
  @app.post('/api/v1/engines/{engine_id}/unload')
  def unload(engine_id:str):
@@ -29,31 +35,48 @@ def install_v2_routes(app,c):
   data=await body(request);voice=need('voice',data.get('voice_id'))
   if voice['engine_id']!=engine_id or voice['status']=='revoked' or voice.get('archived'):raise Error(409,'voice_unavailable','Voz incompatible o no disponible.')
   if any(j['status'] in ('queued','running') for j in store.all('job')):raise Error(409,'engine_busy','Hay trabajos pendientes.')
-  try:return await asyncio.to_thread(registry.synthesize,engine_id,voice,'',None,{},threading.Event(),operation='preload')
+  settings={}
+  if data.get('compact_cpu') is True:
+   from server.engines.compact import eligible
+   if engine_id!='qwen_cpp' or not eligible(voice):
+    raise Error(409,'compact_unavailable','Esta voz no permite la precarga compacta.')
+   settings['compact_cpu']=True
+  try:return await asyncio.to_thread(registry.synthesize,engine_id,voice,'',None,settings,threading.Event(),operation='preload')
   except EngineError as exc:raise Error(409,exc.code,str(exc))
 
  @app.get('/api/v1/jobs/{job_id}/chunks')
  def chunks(job_id:str):
   job=need('job',job_id);voice=store.get('voice',job['voice_id'])
-  if job['status'] in ('cancelled','failed') or voice and voice['status']=='revoked':raise Error(410,'stream_unavailable','Los fragmentos se invalidaron.')
+  if not voice or voice['status']=='revoked' or job['status'] in ('cancelled','failed'):raise Error(410,'stream_unavailable','Los fragmentos se invalidaron.')
+  if job.get('settings',{}).get('delivery_mode','complete')=='complete' and job['status']!='completed':
+   raise Error(409,'file_pending','La entrega de archivo completo requiere terminar y verificar el WAV.')
   native=job['engine_id']=='qwen_cpp'
   return {'job_id':job_id,'status':job['status'],'kind':'native_progressive' if native else 'sentence_generation','inference_progressive_within_sentence':native,'chunks':job.get('chunks',[]),'maximum_client_decoded_chunks':2}
 
  @app.get('/api/v1/jobs/{job_id}/chunks/{seq}/audio')
  def chunk_audio(job_id:str,seq:int):
   result=chunks(job_id)
-  if not any(x['seq']==seq for x in result['chunks']):raise Error(404,'chunk_missing','Fragmento aún no disponible.')
+  chunk=next((x for x in result['chunks'] if x['seq']==seq),None)
+  if not chunk:raise Error(404,'chunk_missing','Fragmento aún no disponible.')
   file=DATA/'audio'/f'{job_id}.chunk-{seq:04d}.wav'
   if not file.is_file():raise Error(410,'chunk_removed','Fragmento eliminado.')
+  if chunk.get('sha256') and sha(file)!=chunk['sha256']:raise Error(410,'chunk_changed','El WAV del fragmento ha cambiado.')
   return FileResponse(file,media_type='audio/wav',headers={'X-Audio-Delivery':'generated-sentence'})
 
  @app.get('/api/v1/jobs/{job_id}/original')
  def original(job_id:str):
   job=need('job',job_id);voice=store.get('voice',job['voice_id'])
-  if job['status']!='completed' or voice and voice['status']=='revoked':raise Error(410,'audio_unavailable','Audio no disponible.')
+  if not voice or voice['status']=='revoked' or job['status']!='completed':raise Error(410,'audio_unavailable','Audio no disponible.')
+  processing=(job.get('result') or {}).get('processing') or {}
+  expected=processing.get('original_sha256')
+  separate_original=bool(expected or processing.get('original_preserved') or job.get('settings',{}).get('normalize'))
   file=DATA/'audio'/f'{job_id}.original.wav'
-  if not file.is_file():file=Path(job.get('audio_path',''))
+  if not file.is_file():
+   if separate_original:raise Error(410,'original_missing','El WAV anterior al procesamiento ya no está disponible.')
+   file=Path(job.get('audio_path',''))
+   expected=(job.get('result') or {}).get('audio_sha256')
   if not file.is_file():raise Error(410,'audio_missing','Archivo ausente.')
+  if expected and sha(file)!=expected:raise Error(410,'original_changed','El WAV original guardado ha cambiado.')
   return FileResponse(file,media_type='audio/wav')
 
  @app.get('/api/v1/samples')
@@ -87,18 +110,42 @@ def install_v2_routes(app,c):
  @app.put('/api/v1/pronunciations')
  async def save_dictionary(request:Request):
   data=await body(request)
-  try:pronounce('',data.get('entries'))
+  try:dictionary_entries(data.get('entries'),'es-CO')
   except ValueError as exc:raise Error(422,'invalid_pronunciation',str(exc))
   previous=dictionary();return store.put('dictionary',dict(id='local',entries=data['entries'],version=previous['version']+1,updated_at=now()))
 
  @app.post('/api/v1/pronunciations/preview')
  async def preview_dictionary(request:Request):
   data=await body(request);text=c['validate_text'](data.get('text'),5000,'Texto')
-  try:result,changes=pronounce(text,data.get('entries',dictionary()['entries']))
+  try:result,changes=pronounce(text,dictionary_entries(data.get('entries',dictionary()['entries']),data.get('locale','es-CO'),data.get('voice_id')))
   except ValueError as exc:raise Error(422,'invalid_pronunciation',str(exc))
   return {'original':text,'spoken_text':result,'substitutions':changes,'meaning_preservation_verified':False}
 
  dimensions=('naturalness','pronunciation','rhythm','intonation','similarity','consistency')
+ @app.post('/api/v1/evaluation/comparisons',status_code=201)
+ async def compare(request:Request):
+  data=await body(request)
+  listener=c['validate_text'](data.get('listener_id'),64,'Pseudónimo')
+  before=need('job',data.get('before_job_id'));after=need('job',data.get('after_job_id'))
+  if before['id']==after['id']:raise Error(422,'different_clips','Seleccione dos clips distintos.')
+  if data.get('heard_confirmed') is not True:raise Error(422,'listening_required','Confirme que escuchó ambos clips completos.')
+  for j in (before,after):
+   if j['status']!='completed' or c['public_job'](j)['audio_missing']:raise Error(409,'audio_unavailable','Se requieren dos audios completos disponibles.')
+  scores={}
+  for key in ('naturalness','pronunciation','intonation','pauses','emotion_clarity','similarity'):
+   v=data.get(key)
+   if v is not None and (isinstance(v,bool) or not isinstance(v,int) or not 1<=v<=5):raise Error(422,'invalid_score','Puntuación 1–5 o pendiente.')
+   scores[key]=v
+  if 'naturalness_10' in data:
+   score=data['naturalness_10']
+   if score is not None and (type(score) is not int or not 1<=score<=10):raise Error(422,'invalid_score','Naturalidad de 1 a 10 o pendiente.')
+   scores['naturalness_10']=score
+  if scores['similarity'] is not None and after['voice_snapshot']['origin']!='reference_clone':raise Error(422,'reference_required','Semejanza requiere el clon autorizado.')
+  errors=data.get('word_errors','');recognized=data.get('recognized_style')
+  if not isinstance(errors,str) or len(errors)>2000 or recognized is not None and (not isinstance(recognized,str) or len(recognized)>100):raise Error(422,'invalid_observation','Observación inválida.')
+  result=dict(id=str(uuid.uuid4()),listener_id=listener,before_job_id=before['id'],after_job_id=after['id'],expected_before=before.get('spoken_text',before['text']),expected_after=after.get('spoken_text',after['text']),same_voice=before['voice_id']==after['voice_id'],same_original=before['text']==after['text'],scores=scores,word_errors=errors,recognized_style=recognized,heard_confirmed=True,style_label_hidden=True,created_at=now(),acceptance=False)
+  store.put('comparison-review',result);return result
+
  @app.post('/api/v1/evaluation',status_code=201)
  async def rate(request:Request):
   data=await body(request)

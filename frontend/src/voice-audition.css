@@ -1,0 +1,37 @@
+.voice-audition{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-block:18px;line-height:1.5;overflow-wrap:anywhere}
+.voice-audition :is(h2,h3,p,fieldset,summary,.field){margin:0}
+.voice-audition h2{font-size:1.5rem;line-height:1.25;margin-bottom:8px}
+.voice-audition h3,.voice-audition legend{font-size:1rem;font-weight:650}
+.voice-audition p,.voice-audition .field{color:inherit;font-size:.91rem}
+.voice-audition p.muted,.voice-audition .field>span,.voice-audition summary{color:var(--muted)}
+.voice-audition fieldset{border:none;padding:0;min-inline-size:0}
+.voice-audition legend{padding:0;margin-bottom:10px}
+.voice-audition fieldset:disabled .field>span{opacity:.8}
+.voice-audition :is(.field,select,input,textarea,.actions,.check){min-width:0;max-width:100%}
+.voice-audition .field>span strong{float:right;color:var(--mint);font-variant-numeric:tabular-nums}
+.voice-audition input[type=range]{width:100%;accent-color:var(--mint);min-height:36px;padding:0;touch-action:pan-y}
+.voice-audition textarea{resize:vertical}
+.voice-audition .check{white-space:normal;justify-content:flex-start}
+.audition-script summary{cursor:pointer}
+.audition-script p{padding:12px 14px;border-left:2px solid var(--mint);white-space:pre-wrap}
+.audition-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));min-width:0}
+.audition-styles{display:grid;gap:8px;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px}
+.audition-styles button{color:inherit;border-radius:8px;border:1px solid var(--border);background:transparent;font-size:.91rem;min-height:44px;padding:9px 6px;white-space:normal;font-weight:500}
+.audition-styles button:hover{border-color:var(--muted)}
+.audition-styles button[aria-pressed=true]{color:var(--mint);border-color:currentColor;background:color-mix(in srgb,var(--mint) 10%,transparent);font-weight:650}
+.audition-player{display:flex;flex-direction:column;gap:14px;min-width:0;border:1px solid var(--border);border-radius:10px;padding:16px}
+.audition-player:last-child{background:color-mix(in srgb,var(--mint) 4%,transparent)}
+.audition-player:last-child h3{color:var(--mint)}
+.audition-player audio{width:100%;min-width:0;height:42px;margin-top:auto}
+.audition-foot{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.audition-foot a{display:inline-flex;align-items:center;color:var(--mint);font-size:.85rem;font-weight:650;padding:5px 6px;text-underline-offset:3px}
+.audition-foot>span{font-size:.82rem}
+.audition-review{border-top:1px solid var(--border);padding-top:18px}
+.audition-review>p{margin-block:6px 14px}
+.audition-review fieldset{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media(max-width:720px){
+ .voice-audition{padding:16px;gap:14px}
+ .audition-styles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .audition-player{padding:12px}
+ .audition-review .primary{width:100%}
+}

@@ -36,6 +36,12 @@ class Store:
             self.conn.commit()
         return item
 
+    def insert_many(self, records):
+        """Create all records in one transaction. An existing ID aborts the batch."""
+        rows = ((kind, item['id'], json.dumps(item, ensure_ascii=False)) for kind, item in records)
+        with self.lock, self.conn:
+            self.conn.executemany('INSERT INTO records(kind,id,body) VALUES(?,?,?)', rows)
+
     def remove(self, kind, key):
         with self.lock:
             self.conn.execute('DELETE FROM records WHERE kind=? AND id=?',(kind,key))

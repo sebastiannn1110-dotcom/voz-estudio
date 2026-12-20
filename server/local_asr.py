@@ -4,6 +4,7 @@ from pathlib import Path
 import numpy as np
 import psutil
 from server.iteration import ITERATION, DEVELOPMENT_LIMIT
+from server.studio_budget import voice_limit
 from server.resources_v3 import snapshot, assess_load, Watchdog
 from server.store import now
 
@@ -103,7 +104,7 @@ class LocalAsr:
                 if previous['fingerprint']!=fingerprint:raise ValueError('request_id ya usado para otra captura.')
                 return previous,False
             if len(self.flags)>=3:raise ValueError('Demasiadas transcripciones pendientes.')
-            if len([a for a in self.store.all('attempt') if a.get('iteration')==ITERATION])>=DEVELOPMENT_LIMIT:raise ValueError('Presupuesto de desarrollo agotado.')
+            if len([a for a in self.store.all('attempt') if a.get('iteration')==ITERATION])>=voice_limit(self.store,ITERATION,DEVELOPMENT_LIMIT):raise ValueError('Presupuesto de desarrollo agotado.')
             aid='asr-'+str(uuid.uuid4()); source=self.captures/(aid+'.wav'); source.write_bytes(raw)
             record={'id':rid,'attempt_id':aid,'fingerprint':fingerprint,'status':'queued','created_at':now(),'capture':body['capture'],
                     'capture_origin_is_client_declared':True,'audio_sha256':audio_hash,'audio_info':info,'private_audio_path':str(source),'result':None,'error':None}

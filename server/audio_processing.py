@@ -1,5 +1,5 @@
 """Conservative, optional processing. Energy analysis is never called speech verification."""
-import hashlib,math,re
+import hashlib,math,re,unicodedata
 from pathlib import Path
 import numpy as np
 import soundfile as sf
@@ -56,18 +56,38 @@ def pronounce(text,entries):
   if not isinstance(entry,dict):raise ValueError('Entrada inválida.')
   values=[entry.get('source'),entry.get('target')]
   if not all(isinstance(v,str) for v in values):raise ValueError('Se requieren palabras.')
-  source,target=(v.strip() for v in values)
+  source,target=(unicodedata.normalize('NFC',v.strip()) for v in values)
+  priority=entry.get('priority',0)
+  if type(priority) is not int or not 0<=priority<=100:raise ValueError('La prioridad debe ser un entero entre 0 y 100.')
   for value in (source,target):
    if not 1<=len(value)<=256 or not WORDS.fullmatch(value) or any(not(ch.isalpha() or ch in " '’") for ch in value):raise ValueError('Solo palabras y espacios; sin cifras ni símbolos.')
    if any(w in NEGATIONS or w.endswith("n't") for w in value.casefold().replace('’',"'").split()):raise ValueError('No se pueden transformar negaciones.')
   if source.casefold() in seen:raise ValueError('Entrada duplicada.')
-  seen.add(source.casefold());pairs.append((source,target))
- pairs.sort(key=lambda p:len(p[0]),reverse=True)
+  seen.add(source.casefold());pairs.append((source,target,priority))
  if not pairs:return text,changes
- pattern=re.compile(r"(?<![\w'’])(?:"+'|'.join(f'(?P<e{i}>{re.escape(p[0])})' for i,p in enumerate(pairs))+r")(?![\w'’])",re.I)
- def replace(m):
-  target=pairs[int(m.lastgroup[1:])][1];changes.append(dict(source=m.group(),target=target,start=m.start(),end=m.end()));return target
- return pattern.sub(replace,text),changes
+ # Match a canonical copy and map every match to the author's code points.
+ # All source offsets and unchanged characters still address the exact input.
+ normalized=[];boundaries={0:0};length=0
+ for cluster in re.finditer(r'.[\u0300-\u036f]*',text,re.S):
+  spelling=unicodedata.normalize('NFC',cluster[0])
+  normalized.append(spelling);length+=len(spelling);boundaries[length]=cluster.end()
+ lookup=''.join(normalized);matches=[]
+ for source,target,priority in pairs:
+  pattern=r"(?<![\w'’\u0300-\u036f])"+re.escape(source)+r"(?![\w'’\u0300-\u036f])"
+  for m in re.finditer(pattern,lookup,re.I):
+   if m.start() in boundaries and m.end() in boundaries:
+    start,end=boundaries[m.start()],boundaries[m.end()]
+    matches.append((-priority,start,-(end-start),end,target))
+ occupied=bytearray(len(text))
+ for negative_priority,start,_,end,target in sorted(matches):
+  if any(occupied[start:end]):continue
+  changes.append(dict(source=text[start:end],target=target,start=start,end=end,priority=-negative_priority))
+  occupied[start:end]=b'\1'*(end-start)
+ changes.sort(key=lambda rule:rule['start'])
+ parts=[];cursor=0
+ for change in changes:
+  parts.extend((text[cursor:change['start']],change['target']));cursor=change['end']
+ return ''.join(parts)+text[cursor:],changes
 
 ABBREVIATIONS=set('mr mrs ms dr dra prof sr sra srta ud uds vs etc ej p pp ee uu aprox fig num núm art ing lic st jr'.split())
 def segment_text(text,max_chars=300):

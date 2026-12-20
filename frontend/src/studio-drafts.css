@@ -1,0 +1,6 @@
+.draft-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin:0 0 12px;color:var(--muted);min-width:0}
+.draft-actions small{margin-right:auto;min-width:0;overflow-wrap:anywhere}
+.draft-actions small[role=alert]{color:inherit;font-weight:650}
+.draft-actions select{max-width:min(100%,25rem);min-width:0;width:auto;font-size:.85rem}
+.draft-actions .quiet{font-size:.83rem;padding:6px 0}
+@media(max-width:700px){.draft-actions small{flex-basis:100%}.draft-actions select{width:100%}}

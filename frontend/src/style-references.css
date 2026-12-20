@@ -1,0 +1,15 @@
+.sentence-emotions .sentence-style-editor .field { display: flex; flex-direction: column; align-items: stretch; }
+.sentence-style-editor .two-column { gap: 0 18px; }
+.intensity-control { display: grid; grid-template-columns: minmax(150px, 230px) 1fr; align-items: center; gap: 22px; }
+.sentence-text-preview { padding-top: 4px; }
+.style-reference-bank { padding-top: 4px; }
+.reference-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 16px; margin-top: 18px; }
+.reference-list article { min-width: 0; padding: 16px; border: 1px solid var(--border); border-radius: 8px; }
+.reference-list h3 { margin-bottom: 4px; }
+.reference-list article > .muted { margin-bottom: 12px; }
+.reference-list audio, .reference-candidate audio { width: 100%; }
+.reference-capture { margin: 20px 0; }
+.reference-candidate { margin-top: 18px; padding: 16px; border: 1px solid var(--border); border-radius: 8px; }
+.reference-candidate p { overflow-wrap: anywhere; }
+.reference-capture .file-button:has(input:disabled) { opacity: .45; cursor: not-allowed; }
+@media (max-width: 720px) { .intensity-control { grid-template-columns: 1fr; gap: 0; margin-bottom: 22px; } }

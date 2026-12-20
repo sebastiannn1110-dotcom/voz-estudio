@@ -19,14 +19,20 @@ import psutil
 import soundfile as sf
 from fastapi import FastAPI, File, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from server.audio import MAX_UPLOAD, analyze_audio
-from server.audio_processing import pronounce, stats
+from server.audio_processing import pronounce, sha, stats
 from server.engines.registry import EngineError, EngineRegistry
 from server.store import Store, now
 from server.iteration import ITERATION, DEVELOPMENT_LIMIT
+from server.studio_budget import voice_limit,MAX_EXTRA
+from server.speech_plan import SpeechPlanError, READING_KEYS, STUDIO_KEYS, STUDIO_VERSION, validate_reading_settings, VERSION as NORMALIZER_VERSION
+from server.speech_service import policy as speech_policy, plan_for, cache_identity
+from server.engines.fidelity import verify_result
+from server.speech_revision import eligible, merged_overrides, revision_metadata, reuse_manifest
+from server.studio_references import install_reference_routes,resolve_references,remove_take,KIND as REFERENCE_KIND
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = Path(os.getenv('AVS_DATA_DIR', ROOT/'data')).resolve()
@@ -75,6 +81,7 @@ def public_voice(v):
 def public_job(j):
     item = {k:v for k,v in j.items() if k not in ('audio_path','fingerprint')}
     item['audio_missing'] = j['status']=='completed' and not Path(j.get('audio_path','')).is_file()
+    item['can_revise_segments'] = eligible(j) and not item['audio_missing']
     return item
 
 
@@ -95,6 +102,8 @@ def usage():
 
 def storage_check(additional=0):
     reserved=sum(j.get('reserved_storage_bytes',0) for j in store.all('job') if j['status'] in ('queued','running'))
+    if shutil.disk_usage(DATA).free < additional+reserved+64*2**20:
+        raise ApiError(507,'storage_limit','Falta espacio libre en la unidad del estudio. No se ha eliminado ningún archivo.')
     if usage()+reserved+additional > int(os.getenv('AVS_MAX_STORAGE_MB','2048'))*1024*1024:
         raise ApiError(507,'storage_limit','Se alcanzó el límite local de almacenamiento. Revise retención.')
 
@@ -104,11 +113,17 @@ def finish_attempt(j):
     if attempt:
         attempt.update(status=j['status'],finished_at=j.get('completed_at'),error=j.get('error'),result=j.get('result'))
         store.put('attempt',attempt)
+    for a in store.all('attempt'):
+        if a.get('parent_job_id')==j['id']:
+            a.update(status=j['status'],finished_at=j.get('completed_at'),error=j.get('error'))
+            store.put('attempt',a)
 
 
 def remove_job_files(job_id):
     # IDs come from persisted server-generated records; never accept an arbitrary path.
     for p in (DATA/'audio').glob(job_id+'*.wav'):
+        remove_output(p)
+    for p in (DATA/'incomplete').glob(job_id+'*.wav'):
         remove_output(p)
 
 
@@ -148,7 +163,7 @@ def worker():
             j['status']='running'; j['started_at']=now(); store.put('job',j)
             attempt=store.get('attempt',j['id'])
             if attempt:
-                attempt.update(status='running',started_at=j['started_at'],inference_started=True)
+                attempt.update(status='running',started_at=j['started_at'],worker_started=True)
                 store.put('attempt',attempt)
             signal = signals.setdefault(job_id,threading.Event())
         output=DATA/'audio'/f'{job_id}.wav'
@@ -158,8 +173,50 @@ def worker():
                 with store.lock:
                     latest=store.get('job',job_id)
                     if latest and latest['status']=='running' and not signal.is_set():
+                        if chunk.get('seq')!=len(latest.get('chunks',[])):raise EngineError('chunk_order','Fragmento duplicado o fuera de orden.')
                         latest.setdefault('chunks',[]).append(chunk);store.put('job',latest)
-            result=registry.synthesize(j['engine_id'],voice,j.get('spoken_text',j['text']),output,j['settings'],signal,on_chunk=on_chunk)
+            def on_execution(execution):
+                with store.lock:
+                    seq=execution.get('segment_id');parts=j['speech_plan']['segments']
+                    if not isinstance(seq,int) or not 0<=seq<len(parts) or execution.get('text_sha256')!=parts[seq]['text_sha256'] or execution.get('engine')!=j['engine_id']:
+                        raise EngineError('execution_identity','El trabajador no coincide con el plan reservado.')
+                    revision=j.get('revision')
+                    if revision and seq!=revision['segment_id']:
+                        raise EngineError('execution_unreserved','Se intentó sintetizar un segmento reservado para reutilización.')
+                    aid=j['id'] if seq==0 or revision else j['id']+':segment:'+str(seq)
+                    sub=execution.get('sub_execution',0)
+                    if not isinstance(sub,int) or sub<0 or sub>100 or (sub and j['engine_id']!='piper'):raise EngineError('execution_identity','Subejecución inválida.')
+                    if sub:
+                        previous=store.get('attempt',aid if sub==1 else aid+':sub:'+str(sub-1))
+                        aid=aid+':sub:'+str(sub)
+                        if not previous or not previous.get('execution_started') or store.get('attempt',aid) or signal.is_set():raise EngineError('execution_unreserved','Subejecución repetida, desordenada o cancelada.')
+                        if len([a for a in store.all('attempt') if a.get('iteration')==ITERATION])>=voice_limit(store,ITERATION,DEVELOPMENT_LIMIT):raise EngineError('iteration_budget','Se agotó el presupuesto antes de la siguiente frase interna; no se ejecutó.')
+                        store.put('attempt',dict(id=aid,parent_job_id=j['id'],request_id=j['request_id'],iteration=ITERATION,phase='development',engine=j['engine_id'],status='running',reserved_at=now(),segment_id=seq,sub_execution=sub,counts_toward_budget=True,accounting='supplemental_internal_sentence',retry_of=None))
+                    a=store.get('attempt',aid)
+                    if not a or a.get('execution_started') or signal.is_set():raise EngineError('execution_unreserved','Ejecución no reservada, repetida o cancelada.')
+                    a.update(inference_started=True,execution_started=True,segment_id=seq,spoken_text_sha256=execution['text_sha256'],execution_started_at=now())
+                    store.put('attempt',a)
+            worker_settings={**j['settings'],'_speech_plan':j['speech_plan']}
+            if j['speech_plan'].get('style_reference_ids'):
+                worker_settings['_style_references']=resolve_references(store,voice,j['speech_plan'])
+            if j.get('revision'):
+                parent=store.get('job',j['revision']['parent_job_id'])
+                worker_settings['_reuse_segments']=reuse_manifest(parent,j['revision'],DATA/'audio')
+            result=registry.synthesize(j['engine_id'],voice,j.get('spoken_text',j['text']),output,worker_settings,signal,on_chunk=on_chunk,on_execution=on_execution)
+            if j.get('revision'):
+                result['revision']=j['revision']
+                reused=[s['segment_id'] for s in result['segments'] if s.get('reused')]
+                charged=store.get('attempt',j['id']) or {}
+                if reused!=j['revision']['reused_segments'] or not charged.get('execution_started'):
+                    raise EngineError('incomplete_audio','La ejecución del cambio no coincide con los segmentos reutilizados.')
+                result['completion'].update(all_segments_generated=False,all_segments_assembled=True,
+                    generated_segments=1,newly_synthesized_segments=1,reused_segments=len(reused),all_segments_new=False)
+                if j['engine_id']=='qwen_cpp':
+                    result['completion']['eos_verified_for_new_segments']=[j['revision']['segment_id']]
+                    result['completion']['engine_eos_verified']=None
+                result['rtf']=None
+            try:verify_result(j['speech_plan'],result,output)
+            except ValueError as exc:raise EngineError('incomplete_audio',str(exc))
             info=sf.info(output)
             if info.frames<1 or info.duration<=0 or info.channels not in (1,2):
                 raise EngineError('invalid_audio','El motor produjo un archivo de audio no válido.')
@@ -169,7 +226,9 @@ def worker():
                 if not current or current['status']=='cancelled' or signal.is_set() or not voice_now or voice_now['status']=='revoked':
                     remove_job_files(job_id)
                     continue
-                j['chunks']=current.get('chunks',[])
+                if current.get('chunks',[])!=result['chunks']:
+                    raise EngineError('incomplete_audio','Los fragmentos entregados difieren del WAV verificado.')
+                j['chunks']=result['chunks']
                 raw_audio,rate=sf.read(output,dtype='float32')
                 result['audio_analysis']=stats(raw_audio,rate)
                 if j['settings'].get('normalize'):
@@ -181,6 +240,7 @@ def worker():
                 j.update(status='completed',completed_at=now(),audio_path=str(output),result=result)
                 j['result']['service_processing_ms']=(time.perf_counter()-started)*1000
                 j['result']['audio_sha256']=hashlib.sha256(output.read_bytes()).hexdigest()
+                j['result']['queue_ms']=(datetime.fromisoformat(j['started_at'])-datetime.fromisoformat(j['created_at'])).total_seconds()*1000
                 j['result']['cache_hit']=False
                 j['result']['cost_usd']=None
                 store.put('job',j)
@@ -194,10 +254,15 @@ def worker():
                 store.put('voice',voice_now)
                 event('job.completed',j['id'])
         except Exception as exc:
-            remove_job_files(job_id)
+            # Partial audio is evidence, never playable as a completed job.
+            incomplete=DATA/'incomplete';incomplete.mkdir(exist_ok=True)
+            for p in (DATA/'audio').glob(job_id+'*.wav'):
+                if signal.is_set():remove_output(p)
+                else:p.replace(incomplete/p.name)
             with store.lock:
                 current=store.get('job',job_id)
                 if current and current['status'] not in ('cancelled','completed'):
+                    j['chunks']=current.get('chunks',[])
                     j.update(status='cancelled' if signal.is_set() else 'failed',completed_at=now(),
                              error={'code':getattr(exc,'code','generation_failed'),'message':str(exc) if isinstance(exc,EngineError) else 'La generación falló. Verifique el motor y sus archivos.'})
                     store.put('job',j);finish_attempt(j);event('job.'+j['status'],j['id'])
@@ -285,7 +350,7 @@ async def access(request:Request,call_next):
 
 @app.get('/health')
 def live():
-    return {'status':'alive','service':'alfred-voice-studio'}
+    return {'status':'alive','service':'alfred-voice-studio','normalizer_version':NORMALIZER_VERSION,'studio_normalizer_version':STUDIO_VERSION}
 
 
 @app.post('/api/v1/auth/session')
@@ -304,6 +369,28 @@ async def login(request:Request):
     response.set_cookie('avs_session',sid,httponly=True,samesite='strict',max_age=8*3600,path='/api/v1')
     return response
 
+
+launch_tickets={}
+
+@app.post('/api/v1/studio/launch')
+async def make_studio_ticket(request:Request):
+    # A desktop launch never puts the persistent key in the browser or command line.
+    if not hmac.compare_digest(request.headers.get('authorization','').encode(),('Bearer '+TOKEN).encode()):
+        raise ApiError(403,'local_key_required','Se requiere la clave privada del iniciador local.')
+    launch_tickets.clear()
+    ticket=secrets.token_urlsafe(32)
+    launch_tickets[ticket]=time.monotonic()+45
+    return {'ticket':ticket}
+
+@app.get('/open-studio/{ticket}')
+async def start_studio(ticket:str,audition:bool=False):
+    if launch_tickets.pop(ticket,0)<=time.monotonic():
+        raise ApiError(403,'invalid_ticket','El enlace local ya se usó o venció.')
+    sid=secrets.token_urlsafe(32)
+    sessions[sid]=time.monotonic()+8*3600
+    response=RedirectResponse('/?studio=1&audition=1' if audition else '/?studio=1',status_code=303)
+    response.set_cookie('avs_session',sid,httponly=True,samesite='strict',max_age=8*3600,path='/api/v1')
+    return response
 
 @app.delete('/api/v1/auth/session')
 def logout(request:Request):
@@ -466,6 +553,8 @@ def revoke(voice_id:str):
                 remove_job_files(j['id'])
         for entry in store.all('cache'):
             if entry.get('voice_id') in ids:store.remove('cache',entry['id'])
+        for ref in store.all(REFERENCE_KIND):
+            if ref['parent_voice_id'] in ids:remove_take(globals(),ref)
         for sample_id in family:
             if not sample_id:continue
             for p in (DATA/'samples'/f'{sample_id}.wav',DATA/'originals'/f'{sample_id}.bin'):
@@ -495,15 +584,79 @@ async def cancel_request(request:Request):
     return {'request_id':rid,'cancelled':True}
 
 
+@app.get('/api/v1/studio/reading-settings')
+def studio_settings():
+    return {'settings':speech_policy(store,True),'scope':'VOZ IA ESTUDIO'}
+
+@app.put('/api/v1/studio/reading-settings')
+async def save_studio_settings(request:Request):
+    b=await object_body(request)
+    if set(b)-(READING_KEYS-STUDIO_KEYS-{'ambiguity_choices','reading_overrides'}):
+        raise ApiError(422,'unsupported_settings','Solo se pueden guardar ajustes generales de lectura.')
+    try:settings=validate_reading_settings(b)
+    except SpeechPlanError as exc:raise ApiError(422,exc.code,str(exc))
+    store.put('speech-settings',{'id':'studio','settings':settings,'updated_at':now()})
+    return studio_settings()
+
+@app.get('/api/v1/speech/settings')
+def reading_settings():
+    return {'settings':speech_policy(store),'scope':'Studio y todas las solicitudes de ALFRED sin ajustes explícitos'}
+
+@app.put('/api/v1/speech/settings')
+async def save_reading_settings(request:Request):
+    b=await object_body(request)
+    if set(b)-(READING_KEYS-STUDIO_KEYS-{'ambiguity_choices','reading_overrides'}):raise ApiError(422,'unsupported_settings','Los controles propios del estudio y las correcciones de un texto no se guardan como ajustes compartidos.')
+    try:
+        c=validate_reading_settings(b)
+        if c['style']!='neutral':raise SpeechPlanError('unsupported_style','El clon instalado solo admite Neutro; no hay control emocional verificado.')
+    except SpeechPlanError as exc:raise ApiError(422,exc.code,str(exc))
+    store.put('speech-settings',{'id':'local','settings':c,'updated_at':now()})
+    return reading_settings()
+
+@app.post('/api/v1/speech/preview')
+async def preview_reading(request:Request):
+    b=await object_body(request);validate_text(b.get('text'),5000,'Texto')
+    voice=need('voice',b.get('voice_id'))
+    settings=b.get('settings',{})
+    if not isinstance(settings,dict):raise ApiError(422,'unsupported_settings','Configuración inválida.')
+    try:plan,_=plan_for(store,b['text'],voice,settings,preview=True)
+    except ValueError as exc:raise ApiError(422,getattr(exc,'code','invalid_pronunciation'),str(exc))
+    return plan
+
 @app.post('/api/v1/jobs',status_code=202)
 async def create_job(request:Request):
-    b=await object_body(request)
-    text=validate_text(b.get('text'),5000,'Texto')
+    return submit_job(await object_body(request),request.headers.get('Idempotency-Key'))
+
+
+@app.post('/api/v1/jobs/{job_id}/revisions',status_code=202)
+async def revise_job(job_id:str,request:Request):
+    body=await object_body(request)
+    if set(body)-{'segment_id','reading_overrides','request_id'}:
+        raise ApiError(422,'invalid_revision','Parámetros de revisión no admitidos.')
+    with store.lock:
+        parent=need('job',job_id)
+        if not eligible(parent) or not Path(parent['audio_path']).is_file():
+            raise ApiError(409,'revision_unavailable','Esta versión carece de fragmentos íntegros compatibles para reutilizar.')
+        voice=need('voice',parent['voice_id'])
+        if voice['status']=='revoked' or voice.get('archived'):
+            raise ApiError(410,'voice_revoked','La voz ya no est? disponible.')
+        if parent['cache_key']!=cache_identity(ROOT,registry,voice,parent['speech_plan'],parent['settings']):
+            raise ApiError(409,'revision_identity_changed','La voz, la referencia o el motor han cambiado. Genere una versión completa.')
+        try:overrides=merged_overrides(parent,body.get('segment_id'),body.get('reading_overrides'))
+        except ValueError as exc:raise ApiError(422,'invalid_revision',str(exc))
+        data=dict(text=parent['original_text'],voice_id=voice['id'],project_id=parent.get('project_id'),
+                  request_id=body.get('request_id'),settings={**parent['settings'],'reading_overrides':overrides})
+        return submit_job(data,request.headers.get('Idempotency-Key'),parent,body['segment_id'])
+
+
+def submit_job(b,idempotency_key=None,parent=None,segment_id=None):
+    preparation_started=time.perf_counter()
+    validate_text(b.get('text'),5000,'Texto');text=b['text']
     v=need('voice',b.get('voice_id'))
     if v['status'] not in ('available','preparing') or v.get('archived'):
         raise ApiError(409,'voice_unavailable','La voz seleccionada está archivada o revocada.')
     settings=b.get('settings') or {}
-    if not isinstance(settings,dict) or set(settings)-{'language','profile','speed','delivery_mode','pause_seconds','normalize','use_cache','pronunciations'}:
+    if not isinstance(settings,dict) or set(settings)-({'language','profile','speed','delivery_mode','pause_seconds','normalize','use_cache','pronunciations','variation'}|READING_KEYS):
         raise ApiError(422,'unsupported_settings','Parámetros no admitidos.')
     if settings.get('language',v['languages'][0]).split('-')[0] not in v['languages']:
         raise ApiError(422,'unsupported_language','Idioma incompatible con la voz seleccionada.')
@@ -514,28 +667,41 @@ async def create_job(request:Request):
     if settings.get('profile')=='premium' and not v.get('premium_verified',False):
         raise ApiError(409,'quality_gate','Esta voz todavía no tiene calidad Premium acreditada por evaluación humana.')
     speed=settings.get('speed',1)
-    if not isinstance(speed,(int,float)) or isinstance(speed,bool) or not .5<=speed<=2 or (speed!=1 and v['engine_id']!='piper'):
+    if 'variation' in settings and (type(settings['variation']) not in (int,float) or not .1<=settings['variation']<=1):
+        raise ApiError(422,'invalid_variation','Elige una variación de 0,1 a 1.')
+    if type(speed) not in (int,float) or not .5<=speed<=2:
         raise ApiError(422,'unsupported_speed','Velocidad no admitida por el motor.')
     mode=settings.get('delivery_mode','complete')
+    if speed!=1 and v['engine_id']!='piper' and not (
+        'interpret_quoted_emotions' in settings and v['engine_id'] in ('qwen_cpp','qwen') and mode=='complete' and .8<=speed<=1.25):
+        raise ApiError(422,'unsupported_speed','Para el clon Qwen elige Archivo completo y una velocidad de 0,8 a 1,25.')
     if mode not in ('complete','sentence','progressive') or (mode=='sentence' and v['engine_id']!='piper') or (mode=='progressive' and v['engine_id']!='qwen_cpp'):
         raise ApiError(422,'unsupported_delivery','El motor no admite esta modalidad.')
     pause=settings.get('pause_seconds',0)
-    if isinstance(pause,bool) or not isinstance(pause,(int,float)) or not math.isfinite(pause) or not 0<=pause<=1 or (pause and v['engine_id']!='piper'):
+    if isinstance(pause,bool) or not isinstance(pause,(int,float)) or not math.isfinite(pause) or not 0<=pause<=1:
         raise ApiError(422,'unsupported_pause','Pausa no admitida.')
     for flag in ('normalize','use_cache'):
         if flag in settings and not isinstance(settings[flag],bool):raise ApiError(422,'invalid_flag','Se requiere booleano.')
     if mode in ('sentence','progressive') and (settings.get('normalize') or settings.get('use_cache')):
         raise ApiError(422,'unsupported_processing','Normalización y caché requieren archivo completo.')
-    try:spoken,substitutions=pronounce(text,settings.get('pronunciations',[]))
-    except ValueError as exc:raise ApiError(422,'invalid_pronunciation',str(exc))
+    submitted_settings=dict(settings)
+    try:plan,settings=plan_for(store,text,v,settings)
+    except ValueError as exc:raise ApiError(422,getattr(exc,'code','invalid_pronunciation'),str(exc))
+    if not plan['ready']:raise ApiError(422,'ambiguous_reading','Resuelva las lecturas ambiguas en «Así se pronunciará» antes de generar.')
+    spoken=plan['spoken_text'];substitutions=[t for t in plan['transformations'] if t['rule']=='dictionary']
     if v.get('transcript','').strip()==text:
         raise ApiError(422,'novel_phrase_required','Use una frase distinta de la muestra para comprobar el clon.')
-    rid=b.get('request_id') or request.headers.get('Idempotency-Key') or str(uuid.uuid4())
+    rid=b.get('request_id') or idempotency_key or str(uuid.uuid4())
     validate_text(rid,100,'request_id')
     payload=dict(text=text,voice_id=v['id'],engine_id=v['engine_id'],voice_version=v['version'],
                  settings=settings,project_id=b.get('project_id'))
-    fingerprint=hashlib.sha256(json.dumps(payload,sort_keys=True).encode()).hexdigest()
-    cache_key=hashlib.sha256(json.dumps({'owner':'local','text':spoken,'voice_id':v['id'],'version':v['version'],'model':v.get('model'),'engine':v['engine_id'],'worker_sha256':hashlib.sha256((ROOT/'server/engines/worker.py').read_bytes()).hexdigest(),'piper_cpu_threads':os.getenv('AVS_PIPER_CPU_THREADS','2'),'format':'wav','settings':settings},sort_keys=True).encode()).hexdigest()
+    if parent is not None:
+        if parent['speech_plan']['versions']!=plan['versions']:
+            raise ApiError(409,'revision_version_changed','Han cambiado las reglas de lectura. Genere una versión completa.')
+        try:payload['revision']=revision_metadata(parent,plan,segment_id)
+        except ValueError as exc:raise ApiError(422,'invalid_revision',str(exc))
+    fingerprint=hashlib.sha256(json.dumps({**payload,'settings':submitted_settings},sort_keys=True).encode()).hexdigest()
+    cache_key=cache_identity(ROOT,registry,v,plan,settings)
     with store.lock:
         v=need('voice',v['id'])
         if v['status']=='revoked' or v.get('archived'):raise ApiError(409,'voice_unavailable','Voz revocada o archivada.')
@@ -550,21 +716,52 @@ async def create_job(request:Request):
         j=dict(payload,id=str(uuid.uuid4()),request_id=rid,fingerprint=fingerprint,
                status='cancelled' if store.get('cancel',rid) else 'queued',created_at=now(),
                result=None,error=None,attempts=1,retries=0,owner='local',progress=None,
-               voice_snapshot=public_voice(v),spoken_text=spoken,pronunciation_substitutions=substitutions,
+               voice_snapshot=public_voice(v),original_text=text,spoken_text=spoken,speech_plan=plan,pronunciation_substitutions=substitutions,
+               preparation_ms=(time.perf_counter()-preparation_started)*1000,
                chunks=[],cache_key=cache_key,reserved_storage_bytes=128*1024*1024,iteration=ITERATION)
-        cached=store.get('cache',cache_key) if settings.get('use_cache') else None
+        cached=store.get('cache',cache_key) if settings.get('use_cache') and parent is None else None
         previous=store.get('job',cached['job_id']) if cached else None
+        original=None
+        if previous and settings.get('normalize'):
+            source=Path(previous.get('audio_path',''))
+            original=source.with_name(source.stem+'.original.wav') if source.is_file() else None
+            expected=(previous.get('result') or {}).get('processing',{}).get('original_sha256')
+            if not original or not original.is_file() or hashlib.sha256(original.read_bytes()).hexdigest()!=expected:
+                previous=None
         if j['status']=='queued' and previous and previous['status']=='completed' and Path(previous.get('audio_path','')).is_file() and hashlib.sha256(Path(previous['audio_path']).read_bytes()).hexdigest()==previous['result']['audio_sha256']:
             output=DATA/'audio'/f"{j['id']}.wav";shutil.copy2(previous['audio_path'],output)
+            if original:shutil.copy2(original,output.with_name(output.stem+'.original.wav'))
             result=dict(previous['result'],cache_hit=True,source_job_id=previous['id'],generation_ms=None,load_ms=None,cold_model_load=None,peak_worker_ram_mb=None,cpu_seconds=None,rtf=None)
             j.update(status='completed',completed_at=now(),result=result,audio_path=str(output),attempts=0)
+            reservations=[]
         else:
-            if len([a for a in store.all('attempt') if a.get('iteration')==ITERATION])>=DEVELOPMENT_LIMIT:
-                raise ApiError(429,'iteration_budget',f'Se alcanzó el límite {ITERATION} de {DEVELOPMENT_LIMIT} intentos de desarrollo. No se consume aceptación para desarrollar.')
-            store.put('attempt',dict(id=j['id'],request_id=rid,iteration=ITERATION,phase='development',engine=j['engine_id'],status=j['status'],reserved_at=now(),input_sha256=hashlib.sha256(text.encode()).hexdigest(),configuration_sha256=fingerprint,inference_started=False,counts_toward_budget=True,retry_of=None))
-        store.put('job',j)
-        if j['status']=='cancelled':
-            j['completed_at']=now();store.put('job',j);finish_attempt(j)
+            reserved_parts=plan['segments'] if parent is None else [plan['segments'][segment_id]]
+            if plan.get('style_reference_ids'):
+                try:resolve_references(store,v,plan)
+                except ValueError as exc:raise ApiError(409,getattr(exc,'code','reference_missing'),str(exc))
+            if 'interpret_quoted_emotions' in settings and v['engine_id'] in ('qwen','qwen_cpp') and not store.get('cancel',rid):
+                readiness=registry.voice_readiness({**v,'_studio_compact':plan.get('compact_cpu',False)})
+                if not readiness['ready']:raise ApiError(409,'resource_admission',readiness['message'])
+            limit=voice_limit(store,ITERATION,DEVELOPMENT_LIMIT)
+            if len([a for a in store.all('attempt') if a.get('iteration')==ITERATION])+len(reserved_parts)>limit:
+                raise ApiError(429,'iteration_budget',f'Se alcanzó el límite {ITERATION} de {limit} intentos de desarrollo. No se consume aceptación para desarrollar.')
+            common=dict(request_id=rid,iteration=ITERATION,phase='development',engine=j['engine_id'],
+                        status=j['status'],reserved_at=now(),inference_started=False,
+                        counts_toward_budget=True,retry_of=None)
+            reservations=[dict(common,id=j['id'],input_sha256=hashlib.sha256(text.encode()).hexdigest(),
+                               configuration_sha256=fingerprint)]
+            for segment in reserved_parts[1:]:
+                reservations.append(dict(common,id=j['id']+':segment:'+str(segment['seq']),
+                                         parent_job_id=j['id'],input_sha256=segment['text_sha256'],
+                                         segment_id=segment['seq'],accounting='supplemental_segment_execution'))
+            if j['status']=='cancelled':
+                j['completed_at']=now()
+                for attempt in reservations:
+                    attempt.update(finished_at=j['completed_at'],error=None)
+                reservations[0]['result']=None
+        # Recovery must see either the complete reservation and job or neither.
+        records=[('attempt',attempt) for attempt in reservations]
+        store.insert_many([*records,('job',j)])
         if j['status']=='queued':
             work.put(j['id'])
         event('job.created',j['id'])
@@ -574,6 +771,22 @@ async def create_job(request:Request):
 @app.get('/api/v1/jobs')
 def jobs():
     return [public_job(j) for j in store.all('job')]
+
+
+@app.get('/api/v1/voices/{voice_id}/readiness')
+def voice_readiness(voice_id:str,details:bool=False,short:bool=True):
+    voice=need('voice',voice_id)
+    if voice['status'] not in ('available','preparing') or voice.get('archived'):
+        raise ApiError(409,'voice_unavailable','La voz seleccionada no está disponible.')
+    state=registry.voice_readiness({**voice,'_studio_compact':details and short})
+    if not details:return state
+    memory=psutil.virtual_memory()
+    used=sum(a.get('iteration')==ITERATION for a in store.all('attempt'))
+    limit=voice_limit(store,ITERATION,DEVELOPMENT_LIMIT)
+    return dict(state,ram_total_bytes=memory.total,ram_available_bytes=memory.available,
+                cpu_cores=psutil.cpu_count(logical=False),disk_free_bytes=shutil.disk_usage(DATA).free,
+                attempts_used=used,attempts_limit=limit,extension_left=200+MAX_EXTRA-limit if (ITERATION,DEVELOPMENT_LIMIT)==('V3',200) else 0,
+                attempts_left=max(0,limit-used),device='CPU')
 
 
 @app.get('/api/v1/jobs/{job_id}')
@@ -590,14 +803,19 @@ def cancel(job_id:str):
 def job_audio(job_id:str):
     j=need('job',job_id)
     v=store.get('voice',j['voice_id'])
-    if v and v['status']=='revoked':
+    if not v:
+        raise ApiError(410,'voice_unavailable','Ya no se puede verificar la autorización de esta voz.')
+    if v['status']=='revoked':
         raise ApiError(410,'voice_revoked','La voz fue revocada.')
     if j['status']!='completed':
         raise ApiError(409,'audio_not_ready','El audio todavía no está disponible.')
     path=Path(j.get('audio_path',''))
     if not path.is_file():
         raise ApiError(410,'audio_missing','El archivo fue eliminado o ya no está disponible.')
-    return FileResponse(path,media_type='audio/wav',filename=f'alfred-{job_id}.wav',headers={'X-Audio-Delivery':'completed-file'})
+    expected=(j.get('result') or {}).get('audio_sha256')
+    if expected and sha(path)!=expected:
+        raise ApiError(410,'audio_changed','El WAV guardado ya no coincide con el que se verificó al generarlo.')
+    return FileResponse(path,media_type='audio/wav',filename=f'voz-{job_id}.wav',headers={'X-Audio-Delivery':'completed-file'})
 
 
 @app.delete('/api/v1/jobs/{job_id}')
@@ -702,8 +920,15 @@ from server.local_chat import install_chat_routes
 install_chat_routes(app,globals())
 from server.local_asr import install_asr_routes
 install_asr_routes(app,globals())
+install_reference_routes(app,globals())
+from server.studio_audio import install_audio_routes
+from server.studio_review import install_review_routes
+install_audio_routes(globals())
+install_review_routes(globals())
+from server.interpretation_api import install_interpretation_routes
+install_interpretation_routes(globals())
 
-DIST=ROOT/'frontend'/'dist' 
+DIST=ROOT/'frontend'/'dist'
 if DIST.is_dir():
     app.mount('/',StaticFiles(directory=DIST,html=True),name='studio')
 

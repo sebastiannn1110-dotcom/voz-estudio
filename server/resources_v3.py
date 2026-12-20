@@ -59,6 +59,27 @@ def assess_load(estimate,obs):
  elif obs['commit_available_bytes']<needed+commit_reserve:reasons.append('Insufficient commit headroom for measured weights, runtime estimate and OS reserve.')
  if obs['ram_available_bytes']<ram_reserve*1.5:reasons.append('System already below physical safety reserve plus admission margin.')
  return {'decision':'WAIT' if reasons else 'ADMIT' if obs['ram_available_bytes']>needed+ram_reserve else 'CONTROLLED_LOAD','reasons':reasons,'ram_reserve_bytes':ram_reserve,'commit_reserve_bytes':commit_reserve,'estimate':estimate,'observation':obs,'timeout_seconds':180,'maximum_process_private_bytes':needed+2*GIB}
+def assess_cpp_cold_load(estimate,obs):
+ # The GGUF CPU worker allocates resident weight/codec buffers on cold load.
+ # A real 2 GiB available run hit the unchanged 256 MiB emergency guard.
+ # Check its existing model-dependent estimate before loading, not a fixed 8 GiB gate.
+ result=assess_load(estimate,obs)
+ required=estimate['estimated_incremental_commit_bytes']+result['ram_reserve_bytes']
+ result['required_available_ram_bytes']=required
+ if obs['ram_available_bytes']<required:
+  result['decision']='WAIT'
+  result['reasons'].append('Insufficient physical RAM for the GGUF cold-load estimate and OS reserve.')
+ return result
+
+def stop_message(reason):
+ if reason in {'critical_physical_memory_pressure','sustained_physical_memory_pressure','memory_pressure'}:
+  return 'La RAM disponible cayó por debajo del margen seguro. Se detuvo la voz para proteger el equipo. Cierre aplicaciones que no utilice antes de volver a intentarlo.'
+ if reason in {'commit_safety_reserve','process_private_memory_limit'}:
+  return 'Se alcanzó el límite seguro de memoria durante la generación. No se reintentó ni se cambió de voz.'
+ if reason in {'watchdog_timeout','generation_timeout'}:
+  return 'La generación alcanzó su límite de tiempo y se detuvo. No se reintentó automáticamente.'
+ if reason=='cancelled':return 'La generación de voz se canceló.'
+ return 'La generación se detuvo por una protección del motor: '+reason
 class Watchdog:
  def __init__(self,pid,admission,timeout=180):
   self.pid=pid;self.created=psutil.Process(pid).create_time();self.admission=admission;self.timeout=timeout;self.started=time.monotonic();self.low_since=None;self.paging=PagingCounters();self.observations=[]

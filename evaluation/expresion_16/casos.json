@@ -1,0 +1,620 @@
+[
+  {
+    "id": "pronunciacion-01",
+    "category": "pronunciacion",
+    "text": "Sebastián salió de Rionegro y llegó a Medellín antes de la lluvia.",
+    "foco": "Nombres propios colombianos; tildes en Sebastián y Medellín; continuidad de la frase."
+  },
+  {
+    "id": "pronunciacion-02",
+    "category": "pronunciacion",
+    "text": "En Antioquia conversamos con Lucía sobre el viaje a Guatapé.",
+    "foco": "Antioquia, Lucía y Guatapé sin sustituir ni omitir sílabas."
+  },
+  {
+    "id": "pronunciacion-03",
+    "category": "pronunciacion",
+    "text": "María José compró arepas de chócolo y una porción de quesito.",
+    "foco": "Acentos tónicos de María, José y chócolo; terminación de quesito."
+  },
+  {
+    "id": "pronunciacion-04",
+    "category": "pronunciacion",
+    "text": "El arriero recorrió la carretera hasta encontrar el río.",
+    "foco": "Contraste de erre simple y múltiple; inicio de arriero y final de río."
+  },
+  {
+    "id": "pronunciacion-05",
+    "category": "pronunciacion",
+    "text": "La señora Muñoz llevó su poncho y acompañó al niño.",
+    "foco": "Conservación de eñe y grupos consonánticos sin cambiar nombres."
+  },
+  {
+    "id": "pronunciacion-06",
+    "category": "pronunciacion",
+    "text": "La guayaba, el aguacate y la guanábana estaban sobre la mesa.",
+    "foco": "Diferenciar las secuencias gua y los acentos de guanábana."
+  },
+  {
+    "id": "pronunciacion-07",
+    "category": "pronunciacion",
+    "text": "La yegua pasó junto a la lluvia mientras Yolanda abría la llave.",
+    "foco": "Yeísmo colombiano consistente sin exigir un acento inventado."
+  },
+  {
+    "id": "pronunciacion-08",
+    "category": "pronunciacion",
+    "text": "El agricultor explicó cómo proteger el árbol y cuidar sus raíces.",
+    "foco": "Grupos consonánticos de agricultor y proteger; hiatos cómo y raíces."
+  },
+  {
+    "id": "pronunciacion-09",
+    "category": "pronunciacion",
+    "text": "Quiero escuchar a ALFRED antes de abrir Spotify en el computador.",
+    "foco": "ALFRED y Spotify conservados; revisar pronunciación de nombres extranjeros sin imponer sustitución."
+  },
+  {
+    "id": "pronunciacion-10",
+    "category": "pronunciacion",
+    "text": "Camila envió un mensaje por WhatsApp y guardó el archivo en OneDrive.",
+    "foco": "Cambios entre español y marcas extranjeras; no omitir nombres."
+  },
+  {
+    "id": "pronunciacion-11",
+    "category": "pronunciacion",
+    "text": "El pingüino del cuento viajaba con una cigüeña y un colibrí.",
+    "foco": "Diéresis de pingüino y cigüeña; terminación acentuada de colibrí."
+  },
+  {
+    "id": "pronunciacion-12",
+    "category": "pronunciacion",
+    "text": "¿Tú sabes dónde quedó el té que él preparó para mí?",
+    "foco": "Tildes diacríticas y pregunta completa sin convertirla en afirmación."
+  },
+  {
+    "id": "pronunciacion-13",
+    "category": "pronunciacion",
+    "text": "Yo practico cada mañana; el método es práctico y mejora mi práctica. Ayer también practicó mi hermano.",
+    "foco": "Practico, práctico, práctica y practicó: distinguir el acento sin cambiar las palabras."
+  },
+  {
+    "id": "pronunciacion-14",
+    "category": "pronunciacion",
+    "text": "La Dra. Restrepo atendió a la Sra. Ospina durante la visita.",
+    "foco": "Abreviaturas de tratamiento; evitar cortes de oración después de los puntos abreviativos."
+  },
+  {
+    "id": "pronunciacion-15",
+    "category": "pronunciacion",
+    "text": "La biblioteca recibió a Ana Lucía, a Óscar y a Íngrid esta mañana.",
+    "foco": "Nombres propios con tildes iniciales; pausas de enumeración naturales."
+  },
+  {
+    "id": "pronunciacion-16",
+    "category": "pronunciacion",
+    "text": "El café de origen llegó desde Jardín, mientras el cacao venía de Támesis.",
+    "foco": "Topónimos antioqueños y contraste entre café, cacao y Támesis."
+  },
+  {
+    "id": "pronunciacion-17",
+    "category": "pronunciacion",
+    "text": "El técnico reinició el sistema, verificó la conexión y restauró la copia.",
+    "foco": "Terminaciones técnicas y secuencia completa de tres acciones."
+  },
+  {
+    "id": "pronunciacion-18",
+    "category": "pronunciacion",
+    "text": "Ayer hablamos de reutilización, interoperabilidad y accesibilidad.",
+    "foco": "Palabras largas sin reducir sílabas ni acelerar el final."
+  },
+  {
+    "id": "pronunciacion-19",
+    "category": "pronunciacion",
+    "text": "Le pedí una changua sin cilantro y él me ofreció un tinto.",
+    "foco": "Vocabulario colombiano: changua y tinto, sin reemplazar el significado regional."
+  },
+  {
+    "id": "pronunciacion-20",
+    "category": "pronunciacion",
+    "text": "Desde Bucaramanga enviaron el informe a Villavicencio y luego a Sincelejo.",
+    "foco": "Topónimos largos con grupos de sílabas diferentes y cierre completo."
+  },
+  {
+    "id": "numeros-01",
+    "category": "numeros",
+    "text": "Llegaron 21 personas al taller.",
+    "foco": "Concordancia femenina de veintiuna.",
+    "esperado": "Llegaron veintiuna personas al taller."
+  },
+  {
+    "id": "numeros-02",
+    "category": "numeros",
+    "text": "Guardamos 31 archivos en la carpeta.",
+    "foco": "Apócope masculina antes de archivos.",
+    "esperado": "Guardamos treinta y un archivos en la carpeta."
+  },
+  {
+    "id": "numeros-03",
+    "category": "numeros",
+    "text": "El teatro recibió 1.250 visitantes.",
+    "foco": "Separador de miles colombiano.",
+    "esperado": "El teatro recibió mil doscientos cincuenta visitantes."
+  },
+  {
+    "id": "numeros-04",
+    "category": "numeros",
+    "text": "El saldo es de 2.450,75 COP.",
+    "foco": "Miles, decimales y moneda explícita colombiana.",
+    "esperado": "El saldo es de dos mil cuatrocientos cincuenta coma setenta y cinco pesos colombianos."
+  },
+  {
+    "id": "numeros-05",
+    "category": "numeros",
+    "text": "El repuesto cuesta 99,50 USD.",
+    "foco": "Moneda estadounidense explícita y decimal con coma.",
+    "esperado": "El repuesto cuesta noventa y nueve coma cincuenta dólares estadounidenses."
+  },
+  {
+    "id": "numeros-06",
+    "category": "numeros",
+    "text": "La inscripción cuesta 35 EUR.",
+    "foco": "Euros con moneda explícita.",
+    "esperado": "La inscripción cuesta treinta y cinco euros."
+  },
+  {
+    "id": "numeros-07",
+    "category": "numeros",
+    "text": "El descuento es del 12,5 %.",
+    "foco": "Porcentaje decimal sin perder la fracción.",
+    "esperado": "El descuento es del doce coma cinco por ciento."
+  },
+  {
+    "id": "numeros-08",
+    "category": "numeros",
+    "text": "La reunión será el 16/12/2026.",
+    "foco": "Fecha completa en orden día, mes y año.",
+    "esperado": "La reunión será el dieciséis de diciembre de dos mil veintiséis."
+  },
+  {
+    "id": "numeros-09",
+    "category": "numeros",
+    "text": "La salida está programada a las 15:30.",
+    "foco": "Hora de veinticuatro horas expresada en formato hablado de doce horas.",
+    "esperado": "La salida está programada a las tres y media de la tarde."
+  },
+  {
+    "id": "numeros-10",
+    "category": "numeros",
+    "text": "La temperatura bajó a −7 °C.",
+    "foco": "Signo menos Unicode y unidad de temperatura.",
+    "esperado": "La temperatura bajó a menos siete grados Celsius."
+  },
+  {
+    "id": "numeros-11",
+    "category": "numeros",
+    "text": "Compré 1,5 kg de arroz y 2 l de leche.",
+    "foco": "Dos unidades con concordancia plural y decimal.",
+    "esperado": "Compré uno coma cinco kilogramos de arroz y dos litros de leche."
+  },
+  {
+    "id": "numeros-12",
+    "category": "numeros",
+    "text": "La mesa mide 80 cm y pesa 12 kg.",
+    "foco": "Unidades de longitud y masa dentro de la misma oración.",
+    "esperado": "La mesa mide ochenta centímetros y pesa doce kilogramos."
+  },
+  {
+    "id": "numeros-13",
+    "category": "numeros",
+    "text": "El código de acceso es 0042.",
+    "foco": "Conservar ceros iniciales y leer dígitos de un código."
+  },
+  {
+    "id": "numeros-14",
+    "category": "numeros",
+    "text": "Puedes llamar al 300 000 0000 para esta demostración ficticia.",
+    "foco": "Número de teléfono ficticio; verificar agrupación y conservación de todos los ceros."
+  },
+  {
+    "id": "numeros-15",
+    "category": "numeros",
+    "text": "La primera reserva fue para 200 personas y la segunda para 201 personas.",
+    "foco": "Género femenino en centenas y unidades.",
+    "esperado": "La primera reserva fue para doscientas personas y la segunda para doscientas una personas."
+  },
+  {
+    "id": "numeros-16",
+    "category": "numeros",
+    "text": "El recorrido va del 1.º al 3.º.",
+    "foco": "Ordinales masculinos señalados con ordinal Unicode.",
+    "esperado": "El recorrido va del primero al tercero."
+  },
+  {
+    "id": "numeros-17",
+    "category": "numeros",
+    "text": "El sensor registró 0,07 m de desplazamiento.",
+    "foco": "Cero decimal inicial y fracción con cero.",
+    "esperado": "El sensor registró cero coma cero siete metros de desplazamiento."
+  },
+  {
+    "id": "numeros-18",
+    "category": "numeros",
+    "text": "La compra suma $1.250.",
+    "foco": "Símbolo monetario ambiguo: sin decisión debe pedir moneda. Este caso elige explícitamente COP para comprobar la lectura posterior.",
+    "settings": {"ambiguity_choices": {"currency:15:21": "COP"}},
+    "esperado": "La compra suma mil doscientos cincuenta pesos colombianos."
+  },
+  {
+    "id": "numeros-19",
+    "category": "numeros",
+    "text": "La versión instalada es 2.3.1 y el archivo se llama informe_2026.pdf.",
+    "foco": "Diferenciar versión y nombre de archivo de cantidades; conservar identidad literal.",
+    "esperado": "La versión instalada es dos punto tres punto uno y el archivo se llama informe_2026.pdf."
+  },
+  {
+    "id": "numeros-20",
+    "category": "numeros",
+    "text": "El turno comienza a las 08:05 y termina a las 12:00.",
+    "foco": "Cero de minutos y cambio a mediodía; revisar ambas horas sin omisiones."
+  },
+  {
+    "id": "emociones-01",
+    "category": "emociones",
+    "text": "La biblioteca abre sus puertas por la mañana y permanece disponible hasta el final de la tarde. \"neutro intensidad=50\".",
+    "foco": "neutral · intensidad 50. Regularidad del tono y lectura informativa sin afectación. La etiqueta solo afecta a la oración inmediatamente anterior."
+  },
+  {
+    "id": "emociones-02",
+    "category": "emociones",
+    "text": "La carpeta contiene el informe revisado. Puedes consultarlo cuando termine la reunión. \"neutro intensidad=80\".",
+    "foco": "neutral · intensidad 80. Regularidad del tono y lectura informativa sin afectación. La etiqueta solo afecta a la oración inmediatamente anterior."
+  },
+  {
+    "id": "emociones-03",
+    "category": "emociones",
+    "text": "¡Nos confirmaron el cupo! Este fin de semana podremos visitar a la familia en Rionegro. \"alegría intensidad=50\".",
+    "foco": "alegria · intensidad 50. Alegría reconocible sin aumentar artificialmente el volumen. La etiqueta solo afecta a la oración inmediatamente anterior."
+  },
+  {
+    "id": "emociones-04",
+    "category": "emociones",
+    "text": "¡Llegó la noticia que estábamos esperando! Todo el equipo quiere compartir esta celebración contigo. \"alegría intensidad=80\".",
+    "foco": "alegria · intensidad 80. Alegría reconocible sin aumentar artificialmente el volumen. La etiqueta solo afecta a la oración inmediatamente anterior."
+  },
+  {
+    "id": "emociones-05",
+    "category": "emociones",
+    "text": "El parque sigue igual, pero extraño las tardes en que caminábamos juntos hasta la casa. \"tristeza intensidad=50\".",
+    "foco": "tristeza · intensidad 50. Tristeza contenida, articulación clara y final audible. La etiqueta solo afecta a la oración inmediatamente anterior."
+  },
+  {
+    "id": "emociones-06",
+    "category": "emociones",
+    "text": "Guardé su taza en el armario. Todavía me cuesta acostumbrarme al silencio de la cocina. \"tristeza intensidad=80\".",
+    "foco": "tristeza · intensidad 80. Tristeza contenida, articulación clara y final audible. La etiqueta solo afecta a la oración inmediatamente anterior."
+  },
+  {
+    "id": "emociones-07",
+    "category": "emociones",
+    "text": "No sé cómo explicarlo, pero verlos aquí después de tanto tiempo me llena el corazón. \"emoción intensidad=50\".",
+    "foco": "emocion · intensidad 50. Emoción conmovida y expectativa sin confundirla con entusiasmo sostenido. La etiqueta solo afecta a la oración inmediatamente anterior."
+  },
+  {
+    "id": "emociones-08",
+    "category": "emociones",
+    "text": "Este es el momento que imaginé durante años. Me tiemblan las manos mientras abro la carta. \"emoción intensidad=80\".",
+    "foco": "emocion · intensidad 80. Emoción conmovida y expectativa sin confundirla con entusiasmo sostenido. La etiqueta solo afecta a la oración inmediatamente anterior."
+  },
+  {
+    "id": "emociones-09",
+    "category": "emociones",
+    "text": "¡Qué buena oportunidad! Organicemos las ideas y empecemos hoy mismo con el primer ensayo. \"entusiasmo intensidad=50\".",
+    "foco": "entusiasmo · intensidad 50. Energía y motivación sostenidas sin acelerar ni omitir palabras. La etiqueta solo afecta a la oración inmediatamente anterior."
+  },
+  {
+    "id": "emociones-10",
+    "category": "emociones",
+    "text": "¡Vamos con toda! El proyecto ya tiene fecha y cada integrante trae una propuesta excelente. \"entusiasmo intensidad=80\".",
+    "foco": "entusiasmo · intensidad 80. Energía y motivación sostenidas sin acelerar ni omitir palabras. La etiqueta solo afecta a la oración inmediatamente anterior."
+  },
+  {
+    "id": "emociones-11",
+    "category": "emociones",
+    "text": "¡No sabía que venías hoy! Pensé que todavía estabas en Bogotá preparando el viaje. \"sorpresa intensidad=50\".",
+    "foco": "sorpresa · intensidad 50. Sorpresa al descubrimiento; conservar pregunta o exclamación. La etiqueta solo afecta a la oración inmediatamente anterior."
+  },
+  {
+    "id": "emociones-12",
+    "category": "emociones",
+    "text": "¡Mira lo que apareció en el cajón! Es la fotografía que llevábamos meses buscando. \"sorpresa intensidad=80\".",
+    "foco": "sorpresa · intensidad 80. Sorpresa al descubrimiento; conservar pregunta o exclamación. La etiqueta solo afecta a la oración inmediatamente anterior."
+  },
+  {
+    "id": "emociones-13",
+    "category": "emociones",
+    "text": "¡Te pedí que no movieras esos documentos! Necesitábamos conservarlos exactamente en ese orden. \"furia intensidad=50\".",
+    "foco": "furia · intensidad 50. Furia verbal sin gritos saturados; consonantes y negaciones completas. La etiqueta solo afecta a la oración inmediatamente anterior."
+  },
+  {
+    "id": "emociones-14",
+    "category": "emociones",
+    "text": "No es justo que vuelvas a cambiar el acuerdo después de todo lo que hablamos ayer. \"furia intensidad=80\".",
+    "foco": "furia · intensidad 80. Furia verbal sin gritos saturados; consonantes y negaciones completas. La etiqueta solo afecta a la oración inmediatamente anterior."
+  },
+  {
+    "id": "emociones-15",
+    "category": "emociones",
+    "text": "Hay pasos en el corredor y la casa debería estar vacía. Quédate conmigo un momento. \"miedo intensidad=50\".",
+    "foco": "miedo · intensidad 50. Temor perceptible sin perder inteligibilidad ni sustituir palabras. La etiqueta solo afecta a la oración inmediatamente anterior."
+  },
+  {
+    "id": "emociones-16",
+    "category": "emociones",
+    "text": "La luz se apagó de repente. No alcanzo a ver la puerta y escuché un golpe detrás de nosotros. \"miedo intensidad=80\".",
+    "foco": "miedo · intensidad 80. Temor perceptible sin perder inteligibilidad ni sustituir palabras. La etiqueta solo afecta a la oración inmediatamente anterior."
+  },
+  {
+    "id": "emociones-17",
+    "category": "emociones",
+    "text": "Respira despacio. Podemos revisar el problema juntos y resolver una cosa a la vez. \"calma intensidad=50\".",
+    "foco": "calma · intensidad 50. Calma estable con pausas naturales, sin volverse excesivamente lenta. La etiqueta solo afecta a la oración inmediatamente anterior."
+  },
+  {
+    "id": "emociones-18",
+    "category": "emociones",
+    "text": "No hace falta correr. Tenemos los documentos, conocemos la ruta y saldremos con tiempo. \"calma intensidad=80\".",
+    "foco": "calma · intensidad 80. Calma estable con pausas naturales, sin volverse excesivamente lenta. La etiqueta solo afecta a la oración inmediatamente anterior."
+  },
+  {
+    "id": "emociones-19",
+    "category": "emociones",
+    "text": "Cuando paso por esta calle recuerdo el olor del pan y las conversaciones frente a la tienda. \"nostalgia intensidad=50\".",
+    "foco": "nostalgia · intensidad 50. Evocación cálida del pasado diferenciada de tristeza. La etiqueta solo afecta a la oración inmediatamente anterior."
+  },
+  {
+    "id": "emociones-20",
+    "category": "emociones",
+    "text": "Aquella canción me devuelve a las tardes de colegio, cuando el camino a casa parecía interminable. \"nostalgia intensidad=80\".",
+    "foco": "nostalgia · intensidad 80. Evocación cálida del pasado diferenciada de tristeza. La etiqueta solo afecta a la oración inmediatamente anterior."
+  },
+  {
+    "id": "emociones-21",
+    "category": "emociones",
+    "text": "Habla bajito, por favor. El bebé acaba de dormirse y la puerta de su cuarto está abierta. \"susurro intensidad=50\".",
+    "foco": "susurro · intensidad 50. Susurro real de la referencia y palabras finales audibles; no simple reducción de volumen. La etiqueta solo afecta a la oración inmediatamente anterior."
+  },
+  {
+    "id": "emociones-22",
+    "category": "emociones",
+    "text": "Acércate y mira por esta ventana. Podemos escuchar a los pájaros si permanecemos en silencio. \"susurro intensidad=80\".",
+    "foco": "susurro · intensidad 80. Susurro real de la referencia y palabras finales audibles; no simple reducción de volumen. La etiqueta solo afecta a la oración inmediatamente anterior."
+  },
+  {
+    "id": "emociones-23",
+    "category": "emociones",
+    "text": "Necesitamos revisar los hechos con atención antes de comunicar una decisión al equipo. \"seriedad intensidad=50\".",
+    "foco": "seriedad · intensidad 50. Registro serio y preciso sin confundirlo con furia. La etiqueta solo afecta a la oración inmediatamente anterior."
+  },
+  {
+    "id": "emociones-24",
+    "category": "emociones",
+    "text": "El informe debe explicar qué ocurrió, quién verificó los datos y cuál será el siguiente paso. \"seriedad intensidad=80\".",
+    "foco": "seriedad · intensidad 80. Registro serio y preciso sin confundirlo con furia. La etiqueta solo afecta a la oración inmediatamente anterior."
+  },
+  {
+    "id": "emociones-25",
+    "category": "emociones",
+    "text": "La llave giró lentamente. Detrás de la puerta, alguien había dejado una luz encendida. \"suspenso intensidad=50\".",
+    "foco": "suspenso · intensidad 50. Tensión narrativa con continuidad, sin añadir sonidos ni palabras. La etiqueta solo afecta a la oración inmediatamente anterior."
+  },
+  {
+    "id": "emociones-26",
+    "category": "emociones",
+    "text": "El ascensor se detuvo entre dos pisos. Entonces apareció un mensaje que nadie había escrito. \"suspenso intensidad=80\".",
+    "foco": "suspenso · intensidad 80. Tensión narrativa con continuidad, sin añadir sonidos ni palabras. La etiqueta solo afecta a la oración inmediatamente anterior."
+  },
+  {
+    "id": "emociones-27",
+    "category": "emociones",
+    "text": "Al amanecer, la ciudad despertó bajo una lluvia dorada y un viajero decidió cambiar su destino. \"narración cinematográfica intensidad=50\".",
+    "foco": "narracion_cinematografica · intensidad 50. Narración amplia y dramática con la identidad del hablante conservada. La etiqueta solo afecta a la oración inmediatamente anterior."
+  },
+  {
+    "id": "emociones-28",
+    "category": "emociones",
+    "text": "Más allá de las montañas, una pequeña señal anunciaba el comienzo de una historia extraordinaria. \"narración cinematográfica intensidad=80\".",
+    "foco": "narracion_cinematografica · intensidad 80. Narración amplia y dramática con la identidad del hablante conservada. La etiqueta solo afecta a la oración inmediatamente anterior."
+  },
+  {
+    "id": "emociones-29",
+    "category": "emociones",
+    "text": "Elena abrió la tienda, acomodó las sillas y dejó una jarra de agua junto a la entrada. \"narración intensidad=50\".",
+    "foco": "narracion · intensidad 50. Narración fluida y cercana, distinta del registro cinematográfico. La etiqueta solo afecta a la oración inmediatamente anterior."
+  },
+  {
+    "id": "emociones-30",
+    "category": "emociones",
+    "text": "Cada sábado, Julián visitaba la biblioteca y escogía un libro para leer durante el viaje de regreso. \"narración intensidad=80\".",
+    "foco": "narracion · intensidad 80. Narración fluida y cercana, distinta del registro cinematográfico. La etiqueta solo afecta a la oración inmediatamente anterior."
+  },
+  {
+    "id": "transiciones-01",
+    "category": "transiciones",
+    "text": "La mañana transcurrió con normalidad \"neutro\". ¡Por fin llegó la confirmación del viaje! \"alegría intensidad=50\" Ahora respira, tenemos tiempo para empacar \"calma intensidad=50\".",
+    "foco": "Neutro → alegría → calma; verificar identidad y ausencia de etiquetas en audio."
+  },
+  {
+    "id": "transiciones-02",
+    "category": "transiciones",
+    "text": "Recuerdo el patio de aquella casa \"nostalgia intensidad=50\". Me duele saber que ya no podremos volver \"tristeza intensidad=50\". Aun así, agradezco cada tarde que compartimos \"calma intensidad=80\".",
+    "foco": "Nostalgia → tristeza → calma; diferencias perceptibles sin cambiar de persona."
+  },
+  {
+    "id": "transiciones-03",
+    "category": "transiciones",
+    "text": "La habitación parecía vacía \"narración intensidad=50\". Entonces la manija comenzó a moverse \"suspenso intensidad=80\". ¡Pero eras tú quien estaba detrás de la puerta! \"sorpresa intensidad=50\"",
+    "foco": "Narración → suspenso → sorpresa; conservar el inicio y final de cada segmento."
+  },
+  {
+    "id": "transiciones-04",
+    "category": "transiciones",
+    "text": "Necesito que revisemos este acuerdo \"seriedad intensidad=50\". ¡No acepto que vuelvan a cambiarlo sin avisar! \"furia intensidad=80\" Vamos a hablarlo con tranquilidad \"calma intensidad=50\".",
+    "foco": "Seriedad → furia → calma; no sustituir la emoción por volumen."
+  },
+  {
+    "id": "transiciones-05",
+    "category": "transiciones",
+    "text": "Creo que alguien está afuera \"miedo intensidad=50\". Escucha con cuidado y habla muy bajo \"susurro intensidad=80\". Ya pasó, estamos a salvo \"calma intensidad=50\".",
+    "foco": "Miedo → susurro → calma; no perder inteligibilidad al cambiar al susurro."
+  },
+  {
+    "id": "transiciones-06",
+    "category": "transiciones",
+    "text": "La carta llevaba su nombre \"narración intensidad=50\". No puedo creer que hayan aceptado mi propuesta \"emoción intensidad=80\". ¡Mañana empezamos y tenemos mucho por hacer! \"entusiasmo intensidad=80\"",
+    "foco": "Narración → emoción → entusiasmo; distinguir emoción conmovida de impulso enérgico."
+  },
+  {
+    "id": "transiciones-07",
+    "category": "transiciones",
+    "text": "Las montañas ocultaban el último rayo de luz \"narración cinematográfica intensidad=80\". Detrás de nosotros se oyó una rama al romperse \"suspenso intensidad=50\". Yo no estaba preparado para encontrar a nadie allí \"miedo intensidad=80\".",
+    "foco": "Cinematográfica → suspenso → miedo; continuidad de timbre y pausas entre escenas."
+  },
+  {
+    "id": "transiciones-08",
+    "category": "transiciones",
+    "text": "El paquete llegó a la recepción \"neutro\". ¡Adentro estaba el cuaderno de mi infancia! \"sorpresa intensidad=80\" Recordé las tardes en que escribía junto a mi abuela \"nostalgia intensidad=50\".",
+    "foco": "Neutro → sorpresa → nostalgia; cambios sin reiniciar ni repetir el texto."
+  },
+  {
+    "id": "transiciones-09",
+    "category": "transiciones",
+    "text": "Todos celebraron cuando apareció la noticia \"alegría intensidad=80\". Yo pensé en quien ya no podía acompañarnos \"tristeza intensidad=50\". Gracias por haberme enseñado a llegar hasta aquí \"emoción intensidad=50\".",
+    "foco": "Alegría → tristeza → emoción; respetar la transición dentro del mismo mensaje."
+  },
+  {
+    "id": "transiciones-10",
+    "category": "transiciones",
+    "text": "Voy a explicarte lo que ocurrió \"seriedad intensidad=50\". Primero abrimos la puerta y encendimos las luces \"narración intensidad=50\". El resto te lo cuento en voz baja \"susurro intensidad=50\". Terminamos la visita a tiempo \"neutro\".",
+    "foco": "Seriedad → narración → susurro → neutro; cuatro segmentos en orden y cierre audible."
+  },
+  {
+    "id": "largos-01",
+    "category": "largos",
+    "text": "En el primer párrafo de esta lectura, Elena abre la biblioteca del barrio y revisa que las mesas estén limpias. Afuera llueve con suavidad, pero varias personas esperan bajo el alero. Ella enciende las luces, deja su chaqueta junto a la puerta y busca el cuaderno donde registra las actividades del día.\n\nEn el segundo párrafo llegan los estudiantes. Algunos necesitan consultar un diccionario; otros quieren terminar un cuento antes de regresar a clase. Elena les explica dónde encontrar los libros y les recuerda que pueden pedir ayuda cuando una palabra resulte difícil. Nadie tiene que apresurarse para completar su trabajo.\n\nEn el tercer párrafo, un vecino propone organizar una lectura compartida. La idea despierta interés porque permite escuchar historias de distintas generaciones. Antes de acordar una fecha, el grupo revisa los horarios, prepara una lista de materiales y decide invitar también a quienes todavía no conocen la biblioteca.\n\nEn el último párrafo, Elena cierra el cuaderno y observa la sala. Ya no escucha la lluvia con tanta claridad, porque las conversaciones llenan el espacio. Comprueba que cada visitante tenga lo que necesita y se sienta cerca de la ventana. Aquí termina la lectura de la biblioteca.",
+    "foco": "Cuatro párrafos; verificar marcadores iniciales, transición entre párrafos y última oración completa."
+  },
+  {
+    "id": "largos-02",
+    "category": "largos",
+    "text": "Andrés salió temprano de Rionegro para visitar a su hermana en Medellín. Llevaba una maleta pequeña, una chaqueta y un paquete de arepas que su madre había preparado. Antes de cerrar la puerta, comprobó que tuviera las llaves y el documento de identidad. Después caminó hasta el lugar donde lo recogerían.\n\nDurante el trayecto observó cómo cambiaba el paisaje. Las montañas aparecían entre la neblina y algunas casas todavía tenían las luces encendidas. El conductor anunció una breve parada para descansar. Andrés aprovechó para tomar un café, estirar las piernas y enviar un mensaje que confirmaba que el viaje iba bien.\n\nAl llegar, su hermana lo esperaba cerca de la entrada. Se saludaron con un abrazo y caminaron hacia una panadería. Hablaron de la familia, del trabajo y de un viejo amigo que acababa de regresar al país. Ninguno miraba el reloj; querían aprovechar la mañana sin llenar cada minuto de compromisos.\n\nPor la tarde organizaron las fotografías que estaban guardadas en una caja. Encontraron rostros conocidos y lugares que habían cambiado con los años. Andrés anotó algunos nombres para que no se perdieran los recuerdos. Cuando terminó la visita, prometieron volver a reunirse pronto. Así concluye este viaje familiar.",
+    "foco": "Topónimos colombianos, nombres, cuatro párrafos y cierre; ausencia de saltos o repeticiones."
+  },
+  {
+    "id": "largos-03",
+    "category": "largos",
+    "text": "La reunión comenzó con una revisión de las tareas pendientes. Paula pidió que cada integrante explicara qué había terminado y dónde necesitaba apoyo. El objetivo era identificar los obstáculos antes de decidir nuevas fechas. Todos tenían el mismo documento abierto, de modo que podían comprobar los cambios mientras conversaban.\n\nCamilo señaló que faltaba una respuesta del proveedor. La información era necesaria para completar el presupuesto, pero no impedía avanzar en la descripción del proyecto. El equipo acordó preparar esa sección durante la mañana y dejar claramente marcados los datos que todavía estaban por confirmar. Nadie debía inventar cantidades para llenar los espacios.\n\nDespués revisaron las observaciones de los usuarios. Algunas solicitudes se parecían entre sí, aunque usaban palabras diferentes. Paula propuso agruparlas por el problema que intentaban resolver y conservar los ejemplos originales. Así sería más fácil explicar por qué una mejora resultaba útil y comprobar su efecto cuando estuviera lista.\n\nAntes de terminar, cada persona repitió el compromiso que había asumido. El acta quedó guardada con una fecha visible y un enlace al documento de trabajo. Paula confirmó que todos pudieran abrirlo y agradeció los comentarios. La reunión terminó con responsabilidades claras y una próxima revisión acordada. Este es el cierre del acta.",
+    "foco": "Lectura de instrucciones y negaciones; seguimiento de referentes y final del acta."
+  },
+  {
+    "id": "largos-04",
+    "category": "largos",
+    "text": "El mercado del sábado reúne a productores de varias veredas. Desde temprano llegan canastas con frutas, verduras y hierbas aromáticas. A la entrada, una familia ofrece café recién preparado y explica de dónde viene cada cosecha. Las personas preguntan, comparan y se detienen a conversar antes de elegir lo que llevarán a casa.\n\nLucía necesita ingredientes para el almuerzo. Busca tomates maduros, cebolla y una porción de queso fresco. Un vendedor le cuenta cómo conservar las hojas de cilantro durante varios días. Ella escucha la recomendación y guarda cada producto en una bolsa distinta para evitar que se aplaste durante el camino de regreso.\n\nMás adelante encuentra un puesto de artesanías. Hay canastos tejidos, pequeñas figuras de madera y telas con diseños diferentes. La artesana muestra una pieza que todavía está terminando y describe el tiempo que requiere cada parte. Lucía observa el trabajo con atención y reconoce detalles que antes habría pasado por alto.\n\nCuando el sol empieza a calentar la plaza, las conversaciones continúan bajo los toldos. Algunas familias ya terminaron sus compras; otras acaban de llegar. Lucía se despide, revisa que no haya olvidado ninguna bolsa y toma el camino de su casa. El mercado queda atrás, pero el olor del café permanece en su memoria.",
+    "foco": "Vocabulario cotidiano colombiano, consonantes, enumeraciones y lectura continua de cuatro párrafos."
+  },
+  {
+    "id": "largos-05",
+    "category": "largos",
+    "text": "La emisora comunitaria preparaba un programa sobre las historias del barrio. Mariana recibió las grabaciones y escuchó cada una antes de organizarlas. Había relatos de viajes, recuerdos de la escuela y explicaciones sobre oficios que casi nadie conocía. Su primera tarea era conservar la voz de cada participante sin cambiar el sentido de sus palabras.\n\nAlgunas grabaciones tenían pausas largas. Otras comenzaban con una duda y encontraban su ritmo después de unos segundos. Mariana decidió mantener los silencios que ayudaban a comprender la emoción del relato. Solo separó los fragmentos que los propios participantes habían pedido retirar y anotó cada decisión en una lista de revisión.\n\nDurante la edición, un compañero propuso agregar música. Antes de hacerlo, escucharon de nuevo las voces y acordaron que varios relatos funcionaban mejor sin acompañamiento. Querían que las palabras siguieran siendo claras en un parlante pequeño y que nadie tuviera que esforzarse para entender el final de una frase.\n\nLa revisión terminó al caer la tarde. Mariana comprobó el inicio, las transiciones y el cierre del programa. Después guardó una copia del proyecto y otra del audio final. Aún faltaba recibir la aprobación de los participantes, así que dejó el material preparado sin publicarlo. Aquí concluye la historia de la emisora.",
+    "foco": "Preservar negaciones y significado; inicio, transiciones y cierre audible, sin añadir música."
+  },
+  {
+    "id": "largos-06",
+    "category": "largos",
+    "text": "El sendero comienza detrás de la escuela y sube lentamente entre los árboles. Antes de iniciar la caminata, el grupo escucha las indicaciones de la guía. Deben permanecer juntos, llevar agua y avisar si necesitan detenerse. La idea es disfrutar el recorrido y observar el entorno sin apresurar a quienes caminan más despacio.\n\nEn la primera parte del camino se escuchan pájaros que casi nunca aparecen en la plaza. La guía invita a detenerse unos momentos y distinguir sus cantos. También muestra las hojas de varias plantas, pero pide que nadie las arranque. Es posible aprender sobre el bosque sin llevarse una parte de él.\n\nMás arriba encuentran un mirador. Desde allí se ven las casas de la vereda y una carretera que desaparece detrás de la montaña. El grupo aprovecha para descansar, compartir una fruta y revisar que todos estén bien. Algunas personas toman fotografías; otras prefieren observar el paisaje sin sacar el celular.\n\nEl regreso resulta más silencioso. Cada caminante parece recordar algo distinto: una conversación, un árbol enorme o el sonido del agua cerca del puente. Al llegar a la escuela, la guía cuenta al grupo una última vez y confirma que no se haya dejado basura. La caminata termina con todos de vuelta en el punto de partida.",
+    "foco": "Cambios de párrafo y enumeraciones; no omitir instrucciones negativas ni última comprobación."
+  },
+  {
+    "id": "largos-07",
+    "category": "largos",
+    "text": "Tomás encontró un cuaderno mientras ordenaba el armario de la sala. La cubierta estaba gastada y varias páginas tenían manchas de café. Al abrirlo reconoció la letra de su abuelo. No contenía grandes discursos, sino anotaciones sobre compras, visitas y pequeños arreglos que habían acompañado la vida cotidiana de la familia.\n\nUna página describía cómo reparar la mesa del comedor. Otra recordaba el nombre de una vecina que había prestado una herramienta. Tomás comenzó a leer en voz alta y su madre se acercó para escuchar. Entre los dos pudieron reconstruir la historia de algunas anotaciones, aunque otras seguían siendo un misterio.\n\nDecidieron hacer una copia de las páginas para compartirlas con sus parientes. Antes de empezar, limpiaron la superficie donde apoyarían el cuaderno y buscaron una luz que permitiera ver bien la escritura. No querían forzar el lomo ni borrar las marcas que formaban parte de su historia.\n\nAl terminar, guardaron el original en una caja junto a varias fotografías. Tomás escribió una nota con la fecha del hallazgo y los nombres de quienes habían ayudado a identificar los recuerdos. El cuaderno volvió al armario, pero esta vez todos sabían que estaba allí. Aquí termina el relato del cuaderno familiar.",
+    "foco": "Narrativa de memoria en neutro; conservar sujetos, negaciones, comas y cierre sin resumir."
+  },
+  {
+    "id": "largos-08",
+    "category": "largos",
+    "text": "La tienda de bicicletas ocupa un local pequeño junto a la estación. Cada mañana, Daniela abre la reja y coloca un aviso que indica si hay reparaciones pendientes. Luego revisa las herramientas y despeja la mesa de trabajo. Le gusta comenzar con todo en orden para poder explicar con calma lo que necesita cada bicicleta.\n\nEse día llega un vecino que escucha un ruido al frenar. Daniela le pide que describa cuándo aparece y revisa la rueda antes de mover cualquier pieza. El problema resulta sencillo, pero ella quiere comprobarlo varias veces. Una explicación clara ayuda al vecino a reconocer la diferencia entre un ajuste normal y una falla que requiere atención.\n\nMientras termina, una estudiante pregunta cómo inflar las llantas. Daniela le muestra dónde aparece la presión recomendada y le enseña a conectar la bomba sin forzar la válvula. La estudiante repite el procedimiento y hace una pausa cuando algo no encaja. Después vuelve a intentarlo con ayuda.\n\nAl cerrar la tienda, Daniela revisa los trabajos entregados y anota lo que queda para el día siguiente. Guarda las herramientas, apaga la luz de la mesa y comprueba que la puerta quede asegurada. La jornada termina sin prisa, con cada bicicleta identificada y cada compromiso registrado. Este es el final de la lectura del taller.",
+    "foco": "Terminología técnica sencilla; conservar instrucciones, repeticiones legítimas y frase final."
+  },
+  {
+    "id": "largos-09",
+    "category": "largos",
+    "text": "El festival de lectura comenzó con una mesa vacía en el centro del salón. La organizadora pidió que cada participante dejara allí un libro que quisiera recomendar. Poco a poco aparecieron cuentos, poemas, novelas y cuadernos de historias familiares. Nadie tenía que elegir el libro más famoso; bastaba con explicar por qué le había importado.\n\nLa primera persona habló de una novela que leyó durante un viaje. La siguiente recordó un cuento que su padre le contaba antes de dormir. Entre una intervención y otra había tiempo para preguntar y escuchar. El salón se fue llenando de conexiones inesperadas entre personas que apenas se conocían.\n\nDurante el descanso, algunos participantes revisaron los libros de la mesa. Encontraron notas en los márgenes, separadores hechos a mano y dedicatorias de distintas épocas. La organizadora recordó que podían hojearlos con cuidado, pero que debían pedir permiso antes de llevarse uno. Cada ejemplar pertenecía a una historia personal.\n\nLa jornada terminó con una ronda de recomendaciones breves. Varias personas anotaron títulos para buscar después en la biblioteca. Antes de salir, cada participante recuperó su libro y se despidió de alguien nuevo. La mesa volvió a quedar vacía, aunque el salón parecía lleno de historias. Aquí concluye el festival de lectura.",
+    "foco": "Lista de géneros, continuidad narrativa y palabras repetidas necesarias; cuatro párrafos íntegros."
+  },
+  {
+    "id": "largos-10",
+    "category": "largos",
+    "text": "Antes de comenzar la revisión, comprueba que el documento correcto esté abierto. Lee el título completo y compara la fecha con la que aparece en la solicitud. Si encuentras una diferencia, anótala y busca la versión adecuada. No conviene corregir un archivo antiguo solo porque su nombre se parece al que necesitas.\n\nDespués revisa el primer párrafo y confirma que explique el propósito del texto. Cada idea debe tener un lugar claro y una relación con lo que viene después. Cuando una frase resulte confusa, vuelve a leerla despacio. Puedes proponer una redacción más sencilla, pero conserva los datos y las condiciones que cambian el significado.\n\nEn la siguiente pasada, presta atención a nombres, cifras y negaciones. Una palabra pequeña puede transformar una instrucción completa. Marca las dudas para verificarlas en la fuente y evita resolverlas solo por intuición. Si el documento incluye una cita, comprueba que se distinga de la explicación escrita por su autor.\n\nPor último, lee el texto desde el principio hasta el final sin interrumpirte para editar. Esa pasada permite notar repeticiones, saltos y cierres incompletos. Guarda los cambios cuando hayas terminado y deja una nota breve de lo que revisaste. La comprobación final consiste en confirmar que esta última oración también se lea completa.",
+    "foco": "Lectura larga de órdenes y negaciones; no resumir, reinterpretar ni perder el cierre explícito."
+  },
+  {
+    "id": "estabilidad-01",
+    "category": "estabilidad",
+    "text": "No cambies el nombre. No borres el archivo. No envíes el mensaje.",
+    "foco": "Tres negaciones consecutivas; ninguna debe omitirse o invertirse."
+  },
+  {
+    "id": "estabilidad-02",
+    "category": "estabilidad",
+    "text": "Sí, sí, sí: lo escuché. No, no, no: no lo confirmé.",
+    "foco": "Repeticiones intencionadas de sí y no; no deduplicar ni resumir."
+  },
+  {
+    "id": "estabilidad-03",
+    "category": "estabilidad",
+    "text": "Primera línea.\nSegunda línea.\n\nNuevo párrafo.\nÚltima línea completa.",
+    "foco": "Saltos simples y dobles; conservar orden y cierre."
+  },
+  {
+    "id": "estabilidad-04",
+    "category": "estabilidad",
+    "text": "¿Ya llegó? ¡Qué sorpresa! Bueno… esperemos un momento; todavía falta Lucía.",
+    "foco": "Interrogación, exclamación, puntos suspensivos y punto y coma sin añadir palabras."
+  },
+  {
+    "id": "estabilidad-05",
+    "category": "estabilidad",
+    "text": "🎧 Sebastián dijo: listo. Después agregó: mañana continuamos.",
+    "foco": "Carácter suplementario antes del texto; offsets Unicode y orden de oraciones."
+  },
+  {
+    "id": "estabilidad-06",
+    "category": "estabilidad",
+    "text": "Aprendimos la palabra \\\"alegría\\\" y luego escribimos \\\"tristeza\\\" en el cuaderno.",
+    "foco": "Comillas escapadas: los nombres de emociones se leen literalmente, sin convertirse en etiquetas."
+  },
+  {
+    "id": "estabilidad-07",
+    "category": "estabilidad",
+    "text": "Me llamo Ana María. Mi hermana se llama Ana. Ana María y Ana llegaron juntas.",
+    "foco": "Nombres parcialmente repetidos; no confundir ni fusionar sujetos."
+  },
+  {
+    "id": "estabilidad-08",
+    "category": "estabilidad",
+    "text": "El informe dice que la puerta está abierta, pero no dice que debamos entrar.",
+    "foco": "Negación dentro de oración larga; conservar relación adversativa."
+  },
+  {
+    "id": "estabilidad-09",
+    "category": "estabilidad",
+    "text": "Sigue leyendo hasta el final. Esta es la penúltima frase. Esta es la última frase y aquí termina.",
+    "foco": "Cobertura completa del cierre, sin cortar ni repetir una frase."
+  },
+  {
+    "id": "estabilidad-10",
+    "category": "estabilidad",
+    "text": "Ahora hablamos con calma \"calma intensidad=50\". Ahora hablamos con calma \"calma intensidad=50\".",
+    "foco": "Dos frases idénticas con el mismo estilo: conservar ambas y sus referencias, sin deduplicar."
+  }
+]
